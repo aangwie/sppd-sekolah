@@ -1,0 +1,31 @@
+<?php
+
+namespace App\Models;
+
+use Illuminate\Database\Eloquent\Factories\HasFactory;
+use Illuminate\Database\Eloquent\Model;
+
+class Sppd extends Model
+{
+    use HasFactory;
+
+    protected $guarded = ['id']; // Semua kolom boleh diisi kecuali ID
+
+    protected $casts = [
+        'tanggal_surat' => 'date',
+        'tanggal_berangkat' => 'date',
+        'tanggal_kembali' => 'date',
+    ];
+
+    // Relasi ke Pegawai (Untuk ambil Nama & NIP)
+    public function pegawai()
+    {
+        return $this->belongsTo(Pegawai::class, 'pegawai_id');
+    }
+
+    // Relasi ke Sekolah (Optional, untuk filter)
+    public function sekolah()
+    {
+        return $this->belongsTo(Sekolah::class, 'npsn', 'npsn_sekolah'); // npsn di sekolah, npsn_sekolah di sppd
+    }
+}
