@@ -77,6 +77,12 @@
                         </svg>
                         Setting Email (SMTP)
                     </a>
+                    <a href="{{ route('app.update.index') }}" class="flex items-center px-4 py-3 text-slate-300 hover:bg-slate-800 hover:text-white rounded-xl transition-all {{ request()->routeIs('app.update.*') ? 'bg-blue-600 text-white shadow-lg' : '' }}">
+                        <svg class="w-5 h-5 mr-3" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 4v5h.582m15.356 2A8.001 8.001 0 004.582 9m0 0H9m11 11v-5h-.581m0 0a8.003 8.003 0 01-15.357-2m15.357 2H15"></path>
+                        </svg>
+                        Update Aplikasi (Git)
+                    </a>
                 </div>
                 @endif
 
@@ -233,8 +239,12 @@
                         </div>
                         <div class="flex justify-between items-start">
                             <div>
-                                <h4 class="text-gray-500 text-xs font-bold uppercase tracking-wider">Total Surat</h4>
-                                <span class="text-3xl font-extrabold text-gray-800 mt-2 block">0</span>
+                                <h4 class="text-gray-500 text-xs font-bold uppercase tracking-wider">
+                                    {{ Auth::user()->role == 'superadmin' ? 'Total Sekolah' : 'Total Surat' }}
+                                </h4>
+                                <span class="text-3xl font-extrabold text-gray-800 mt-2 block">
+                                    {{ $jumlah_surat }}
+                                </span>
                             </div>
                             <span class="bg-cyan-100 text-cyan-700 p-2 rounded-lg">
                                 <svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24">
@@ -253,9 +263,11 @@
                         </div>
                         <div class="flex justify-between items-start">
                             <div>
-                                <h4 class="text-gray-500 text-xs font-bold uppercase tracking-wider">Pegawai Terdaftar</h4>
+                                <h4 class="text-gray-500 text-xs font-bold uppercase tracking-wider">
+                                    {{ Auth::user()->role == 'superadmin' ? 'Total Pegawai (Semua)' : 'Pegawai Terdaftar' }}
+                                </h4>
                                 <span class="text-3xl font-extrabold text-gray-800 mt-2 block">
-                                    {{ $jumlah_pegawai ?? '0' }}
+                                    {{ $jumlah_pegawai }}
                                 </span>
                             </div>
                             <span class="bg-purple-100 text-purple-700 p-2 rounded-lg">
@@ -275,9 +287,11 @@
                         </div>
                         <div class="flex justify-between items-start">
                             <div>
-                                <h4 class="text-gray-500 text-xs font-bold uppercase tracking-wider">Jabatan Aktif</h4>
+                                <h4 class="text-gray-500 text-xs font-bold uppercase tracking-wider">
+                                    {{ Auth::user()->role == 'superadmin' ? 'Master Jabatan' : 'Jabatan Terisi' }}
+                                </h4>
                                 <span class="text-3xl font-extrabold text-gray-800 mt-2 block">
-                                    {{ $jabatan ?? '0' }}
+                                    {{ $jumlah_jabatan }}
                                 </span>
                             </div>
                             <span class="bg-orange-100 text-orange-700 p-2 rounded-lg">

@@ -13,6 +13,8 @@ use App\Http\Controllers\KodeSuratController;
 use App\Http\Controllers\SppdController;
 use App\Http\Controllers\SmtpController;
 use App\Http\Controllers\ForgotPasswordController;
+use App\Http\Controllers\DashboardController;
+use App\Http\Controllers\AppUpdateController;
 
 
 /*
@@ -41,9 +43,12 @@ Route::middleware('guest')->group(function () {
 // Group AUTH
 Route::middleware('auth')->group(function () {
 
-    Route::get('/dashboard', function () {
-        return view('dashboard');
-    })->name('dashboard');
+    // Route::get('/dashboard', function () {
+    //     return view('dashboard');
+    // })->name('dashboard');
+
+    // Bagian Dashboard tak ubah kesini
+    Route::get('/dashboard', [DashboardController::class, 'index'])->name('dashboard');
     // MENU PENGATURAN SEKOLAH
     Route::get('/pengaturan-sekolah', [SchoolProfileController::class, 'index'])->name('sekolah.profile');
     Route::put('/pengaturan-sekolah', [SchoolProfileController::class, 'update'])->name('sekolah.profile.update');
@@ -79,6 +84,10 @@ Route::middleware('auth')->group(function () {
         // Pengaturan SMTP
         Route::get('/pengaturan-email', [SmtpController::class, 'index'])->name('smtp.index');
         Route::put('/pengaturan-email', [SmtpController::class, 'update'])->name('smtp.update');
+
+        // MENU UPDATE APLIKASI
+        Route::get('/update-aplikasi', [AppUpdateController::class, 'index'])->name('app.update.index');
+        Route::post('/update-aplikasi', [AppUpdateController::class, 'update'])->name('app.update.process');
 
         //
         Route::prefix('master')->name('master.')->group(function () {

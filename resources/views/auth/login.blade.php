@@ -27,7 +27,7 @@
             </div>
             
             <div class="relative z-10 text-xs text-indigo-200">
-                &copy; {{ date('Y') }} Aplikasi SPPD Sekolah.
+                &copy; {{ date('Y') }} Aplikasi SPPD Sekolah. Developed By. AangWi
             </div>
         </div>
 

@@ -14,32 +14,39 @@ class AppServiceProvider extends ServiceProvider
         //
     }
 
-    public function boot(): void
-    {
-        // Cek dulu apakah tabelnya ada (agar tidak error saat migrate fresh)
-        if (Schema::hasTable('smtp_settings')) {
-            $mail = SmtpSetting::first();
+   // app/Providers/AppServiceProvider.php
 
-            if ($mail) {
-                // Timpa Konfigurasi Laravel saat runtime
-                $config = [
-                    'driver' => $mail->mail_driver,
-                    'host' => $mail->mail_host,
-                    'port' => $mail->mail_port,
-                    'username' => $mail->mail_username,
-                    'password' => $mail->mail_password,
-                    'encryption' => $mail->mail_encryption,
-                    'from' => [
-                        'address' => $mail->mail_from_address,
-                        'name' => $mail->mail_from_name,
-                    ],
-                ];
+public function boot(): void
+{
+    // Cek tabel ada atau tidak (mencegah error saat migrate fresh)
+    if (Schema::hasTable('smtp_settings')) {
+        $mail = SmtpSetting::first();
 
-                // Set Config Global
-                Config::set('mail.mailers.smtp', $config);
-                Config::set('mail.from.address', $mail->mail_from_address);
-                Config::set('mail.from.name', $mail->mail_from_name);
-            }
+        if ($mail) {
+            $config = [
+                // PERBAIKAN DISINI: Gunakan 'transport', bukan 'driver'
+                'transport' => $mail->mail_driver, // isinya 'smtp'
+                'host'       => $mail->mail_host,
+                'port'       => $mail->mail_port,
+                'username'   => $mail->mail_username,
+                'password'   => $mail->mail_password,
+                'encryption' => $mail->mail_encryption,
+                'timeout'    => null,
+                'auth_mode'  => null,
+            ];
+
+            // Set konfigurasi mailer 'smtp'
+            Config::set('mail.mailers.smtp', $config);
+            
+            // Paksa default mailer menggunakan smtp
+            Config::set('mail.default', 'smtp');
+
+            // Set Global "From" address
+            Config::set('mail.from', [
+                'address' => $mail->mail_from_address,
+                'name'    => $mail->mail_from_name,
+            ]);
         }
     }
+}
 }
