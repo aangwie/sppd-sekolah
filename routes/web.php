@@ -11,6 +11,8 @@ use App\Http\Controllers\MasterDataController;
 use App\Http\Controllers\PemdaController;
 use App\Http\Controllers\KodeSuratController;
 use App\Http\Controllers\SppdController;
+use App\Http\Controllers\SmtpController;
+use App\Http\Controllers\ForgotPasswordController;
 
 
 /*
@@ -29,6 +31,11 @@ Route::middleware('guest')->group(function () {
     Route::post('/login', [AuthController::class, 'login']);
     Route::get('/register', [AuthController::class, 'showRegister'])->name('register');
     Route::post('/register', [AuthController::class, 'register']);
+    // LUPA PASSWORD
+    Route::get('forgot-password', [ForgotPasswordController::class, 'showLinkRequestForm'])->name('password.request');
+    Route::post('forgot-password', [ForgotPasswordController::class, 'sendResetLinkEmail'])->name('password.email');
+    Route::get('reset-password/{token}', [ForgotPasswordController::class, 'showResetForm'])->name('password.reset');
+    Route::post('reset-password', [ForgotPasswordController::class, 'reset'])->name('password.update');
 });
 
 // Group AUTH
@@ -47,7 +54,7 @@ Route::middleware('auth')->group(function () {
     Route::resource('sppd', SppdController::class);
     // Route khusus cetak
     Route::get('/sppd/{id}/print', [SppdController::class, 'print'])->name('sppd.print');
-    
+
     Route::resource('pegawai', PegawaiController::class);
     Route::post('/logout', [AuthController::class, 'logout'])->name('logout');
 
@@ -68,6 +75,10 @@ Route::middleware('auth')->group(function () {
         // ROUTE PROFIL PEMDA
         Route::get('/profil-pemda', [PemdaController::class, 'index'])->name('pemda.index');
         Route::put('/profil-pemda', [PemdaController::class, 'update'])->name('pemda.update');
+
+        // Pengaturan SMTP
+        Route::get('/pengaturan-email', [SmtpController::class, 'index'])->name('smtp.index');
+        Route::put('/pengaturan-email', [SmtpController::class, 'update'])->name('smtp.update');
 
         //
         Route::prefix('master')->name('master.')->group(function () {

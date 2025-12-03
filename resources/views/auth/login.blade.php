@@ -101,7 +101,9 @@
             <div class="mt-6 text-center">
                 <p class="text-sm text-gray-500">
                     Belum mendaftarkan sekolah? 
-                    <a href="{{ route('register') }}" class="font-medium text-indigo-600 hover:text-indigo-500 transition">Daftar disini</a>
+                    <a href="{{ route('register') }}" class="font-medium text-indigo-600 hover:text-indigo-500 transition">Daftar disini</a><br>
+                    Lupa Password <a href="{{ route('password.request') }}" class="font-medium text-indigo-600 hover:text-indigo-500 transition">Reset Password</a><br>
+                    
                 </p>
             </div>
         </div>
