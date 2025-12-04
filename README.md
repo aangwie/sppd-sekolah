@@ -5,7 +5,7 @@ Aplikasi berbasis web untuk memanajemen penerbitan Surat Perintah Perjalanan Din
 Aplikasi ini mendukung **Multi-User** (Superadmin & Admin Sekolah) dan dilengkapi fitur cetak PDF sesuai standar format dinas.
 
 ![Status](https://img.shields.io/badge/Status-Production_Ready-green)
-![Framework](https://img.shields.io/badge/Laravel-10%2F11-red)
+![Framework](https://img.shields.io/badge/Laravel-11%2F12-red)
 ![Style](https://img.shields.io/badge/Tailwind-CSS-blue)
 
 ## ✨ Fitur Unggulan
@@ -102,3 +102,27 @@ Note: Pastikan Anda menjalankan seeder agar Master Data Jabatan & Golongan teris
 php artisan serve
 ```
 Akses aplikasi di: http://localhost:8000
+
+---
+### 🌐 Petunjuk Deployment (Hosting / cPanel)
+Untuk hosting tanpa akses terminal (Shared Hosting), disarankan menggunakan struktur folder terpisah:
+1. Folder `laravel_sppd`: Letakkan seluruh file project (kecuali isi folder `public`) di folder sejajar `public_html`.
+2. Folder `public_html`: Pindahkan isi folder `public` dari project ke sini.
+3. Edit `index.php`: Sesuaikan path require di `public_html/index.php` agar mengarah ke folder `laravel_sppd`.
+
+### Fitur Auto-Update (Git)
+Agar fitur update di dashboard berfungsi:
+1. Pastikan folder project memiliki folder `.git`.
+2. Pastikan server hosting memiliki akses ke GitHub (via Token/SSH).
+3. Konfigurasikan Token GitHub (PAT) jika repository bersifat Private.
+---
+### 👤 Akun Default (Seeder)
+Jika menggunakan DatabaseSeeder bawaan, berikut adalah akun default untuk login:
+1. Superadmin
+- **Email:**  `superadmin@sppd.com` (atau sesuai seeder Anda)
+- **Password:** `password`
+2. Admin Sekolah
+- **Email:** `admin@sekolah.com`
+- **Password:** `password`
+---
+### Developed with ❤️ using Laravel
