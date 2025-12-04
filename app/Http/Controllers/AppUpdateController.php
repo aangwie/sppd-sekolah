@@ -35,13 +35,17 @@ class AppUpdateController extends Controller
 
             // 2. Jalankan Git Pull (Menggunakan shell_exec manual agar lebih kompatibel di shared hosting)
             // 2>&1 berguna menangkap error output
-            $gitOutput = shell_exec('git pull origin main 2>&1');
+            // 2. Jalankan Git Force Update (Fetch + Reset Hard)
+            // Strategi: Ambil info terbaru, lalu paksa file lokal sama dengan remote
+            $command = 'cd ' . base_path() . ' && git fetch origin main && git reset --hard origin/main 2>&1';
 
-            if (strpos($gitOutput, 'Already up to date') !== false || strpos($gitOutput, 'Updating') !== false) {
-                $output[] = "Git Pull Berhasil:\n" . $gitOutput;
+            $gitOutput = shell_exec($command);
+
+            // Cek output untuk memastikan sukses
+            if (strpos($gitOutput, 'HEAD is now at') !== false || strpos($gitOutput, 'Fetching') !== false) {
+                $output[] = "Git Update Berhasil (Force Mode):\n" . $gitOutput;
             } else {
-                // Jika output aneh, anggap error (tapi hati-hati, kadang git outputnya beda-beda)
-                // Kita log saja hasilnya
+                // Jika output aneh, tetap catat tapi mungkin warning
                 $output[] = "Git Output:\n" . $gitOutput;
             }
             // 3. Install/Update Dependencies (Opsional, jika hosting support composer)
