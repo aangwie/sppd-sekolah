@@ -15,6 +15,7 @@ use App\Http\Controllers\SmtpController;
 use App\Http\Controllers\ForgotPasswordController;
 use App\Http\Controllers\DashboardController;
 use App\Http\Controllers\AppUpdateController;
+use App\Http\Controllers\SuperadminProfileController;
 
 
 /*
@@ -89,6 +90,9 @@ Route::middleware('auth')->group(function () {
         Route::get('/update-aplikasi', [AppUpdateController::class, 'index'])->name('app.update.index');
         Route::post('/update-aplikasi', [AppUpdateController::class, 'update'])->name('app.update.process');
 
+        // PROFIL SUPERADMIN (Ganti Password)
+        Route::get('/superadmin/profile', [SuperadminProfileController::class, 'edit'])->name('superadmin.profile');
+        Route::put('/superadmin/profile', [SuperadminProfileController::class, 'update'])->name('superadmin.profile.update');
         //
         Route::prefix('master')->name('master.')->group(function () {
 
