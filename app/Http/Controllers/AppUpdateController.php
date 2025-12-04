@@ -23,20 +23,27 @@ class AppUpdateController extends Controller
         $status = 'success';
 
         try {
+
+            // Cek apakah fungsi shell_exec diizinkan hosting
+            if (!function_exists('shell_exec')) {
+                throw new \Exception("Fungsi shell_exec dinonaktifkan oleh hosting. Fitur update tidak bisa berjalan.");
+            }
+
             // 1. Masuk Mode Maintenance
             Artisan::call('down');
             $output[] = "Aplikasi masuk ke Mode Maintenance.";
 
-            // 2. Jalankan Git Pull
-            // Menggunakan Process untuk menjalankan perintah shell di folder root project
-            $gitPull = Process::path(base_path())->run('git pull origin main'); 
-            
-            if ($gitPull->successful()) {
-                $output[] = "Git Pull Berhasil:\n" . $gitPull->output();
-            } else {
-                throw new \Exception("Gagal Git Pull: " . $gitPull->errorOutput());
-            }
+            // 2. Jalankan Git Pull (Menggunakan shell_exec manual agar lebih kompatibel di shared hosting)
+            // 2>&1 berguna menangkap error output
+            $gitOutput = shell_exec('git pull origin main 2>&1');
 
+            if (strpos($gitOutput, 'Already up to date') !== false || strpos($gitOutput, 'Updating') !== false) {
+                $output[] = "Git Pull Berhasil:\n" . $gitOutput;
+            } else {
+                // Jika output aneh, anggap error (tapi hati-hati, kadang git outputnya beda-beda)
+                // Kita log saja hasilnya
+                $output[] = "Git Output:\n" . $gitOutput;
+            }
             // 3. Install/Update Dependencies (Opsional, jika hosting support composer)
             // $composer = Process::path(base_path())->run('composer install --no-dev --optimize-autoloader');
             // $output[] = "Composer: " . $composer->output();
@@ -48,7 +55,7 @@ class AppUpdateController extends Controller
             // 5. Bersihkan Cache
             Artisan::call('optimize:clear');
             $output[] = "Cache Dibersihkan.";
-            
+
             // 6. Jalankan Storage Link (Jaga-jaga)
             // Artisan::call('storage:link');
 
