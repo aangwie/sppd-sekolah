@@ -59,6 +59,12 @@ class AppUpdateController extends Controller
             // 6. Jalankan Storage Link (Jaga-jaga)
             // Artisan::call('storage:link');
 
+            $source = base_path('public'); // Folder public di dalam project
+            $dest   = $_SERVER['DOCUMENT_ROOT']; // Folder public_html hosting
+
+            // Fungsi copy folder recursive sederhana
+            $this->copyFolder($source, $dest);
+            $output[] = "Aset Public berhasil disinkronkan.";
         } catch (\Exception $e) {
             $status = 'error';
             $output[] = "ERROR TERJADI: " . $e->getMessage();
@@ -73,5 +79,56 @@ class AppUpdateController extends Controller
             'update_status' => $status,
             'logs' => $output
         ]);
+    }
+
+    // Tambahkan function ini di dalam Class AppUpdateController (paling bawah)
+    // FUNGSI COPY FOLDER REVISI (Anti Error getSubPathName)
+    private function copyFolder($source, $dest)
+    {
+        // 1. Buat folder tujuan jika belum ada
+        if (!is_dir($dest)) {
+            mkdir($dest, 0755, true);
+        }
+
+        // 2. Siapkan Iterator
+        $iterator = new \RecursiveIteratorIterator(
+            new \RecursiveDirectoryIterator($source, \RecursiveDirectoryIterator::SKIP_DOTS),
+            \RecursiveIteratorIterator::SELF_FIRST
+        );
+
+        // 3. Loop setiap file/folder
+        foreach ($iterator as $item) {
+
+            // LOGIKA BARU: Hitung Relative Path secara manual
+            // Contoh: 
+            // Source: /home/user/project/public
+            // Item:   /home/user/project/public/css/style.css
+            // Hasil:  /css/style.css
+
+            // Ambil path lengkap file saat ini
+            $currentPath = $item->getPathname();
+
+            // Hapus bagian 'Source' dari 'Current Path' untuk dapat sub-folder nya
+            $subPath = substr($currentPath, strlen($source));
+
+            // Gabungkan dengan tujuan
+            $targetPath = $dest . $subPath;
+
+            // Proses Copy
+            if ($item->isDir()) {
+                // Jika Folder, buat foldernya di tujuan
+                if (!is_dir($targetPath)) {
+                    mkdir($targetPath, 0755, true);
+                }
+            } else {
+                // Jika File, copy filenya
+                $fileName = $item->getFilename();
+
+                // Pengecualian: Jangan timpa index.php dan .htaccess utama
+                if ($fileName != 'index.php' && $fileName != '.htaccess') {
+                    copy($currentPath, $targetPath);
+                }
+            }
+        }
     }
 }
