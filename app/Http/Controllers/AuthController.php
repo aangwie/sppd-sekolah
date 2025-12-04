@@ -5,9 +5,11 @@ namespace App\Http\Controllers;
 use Illuminate\Http\Request;
 use App\Models\User;
 use App\Models\Sekolah;
+use App\Models\Pemda;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\Hash;
-use Illuminate\Support\Facades\DB; // Penting untuk transaksi database
+use Illuminate\Support\Facades\DB;
+
 
 class AuthController extends Controller
 {
@@ -59,7 +61,9 @@ class AuthController extends Controller
 
     public function showLogin()
     {
-        return view('auth.login');
+         $pemda = Pemda::first();
+
+        return view('auth.login', compact('pemda'));
     }
 
     public function login(Request $request)

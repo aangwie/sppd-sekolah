@@ -35,7 +35,7 @@
 
             <div class="flex items-center justify-center h-20 border-b border-slate-700 bg-slate-900/50">
                 <h1 class="text-2xl font-bold bg-clip-text text-transparent bg-gradient-to-r from-blue-400 to-cyan-300">
-                    APP SPPD
+                    E-SPT & SPPD
                 </h1>
             </div>
 
@@ -236,77 +236,86 @@
 
                 <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6 mb-8">
 
-                    <div class="bg-white rounded-2xl shadow-sm hover:shadow-lg transition p-6 border border-gray-100 relative overflow-hidden group">
-                        <div class="absolute -right-6 -top-6 p-4 opacity-5 group-hover:scale-110 transition transform group-hover:opacity-10">
-                            <svg class="w-32 h-32 text-cyan-600" fill="currentColor" viewBox="0 0 20 20">
+                    <div class="bg-gradient-to-br from-blue-600 to-cyan-500 rounded-2xl p-6 shadow-lg text-white relative overflow-hidden group hover:scale-[1.02] transition-transform duration-300">
+                        <div class="absolute right-0 top-0 opacity-10 transform translate-x-2 -translate-y-2">
+                            <svg class="w-24 h-24" fill="currentColor" viewBox="0 0 20 20">
                                 <path d="M2 10a8 8 0 018-8v8h8a8 8 0 11-16 0z"></path>
                                 <path d="M12 2.252A8.014 8.014 0 0117.748 8H12V2.252z"></path>
                             </svg>
                         </div>
-                        <div class="flex justify-between items-start">
+
+                        <div class="relative z-10 flex justify-between items-start">
                             <div>
-                                <h4 class="text-gray-500 text-xs font-bold uppercase tracking-wider">
+                                <h4 class="text-blue-100 text-xs font-bold uppercase tracking-wider">
                                     {{ Auth::user()->role == 'superadmin' ? 'Total Sekolah' : 'Total Surat' }}
                                 </h4>
-                                <span class="text-3xl font-extrabold text-gray-800 mt-2 block">
+                                <span class="text-3xl font-extrabold mt-2 block">
                                     {{ $jumlah_surat }}
                                 </span>
+                                <p class="text-xs text-blue-100 mt-2 bg-white/20 inline-block px-2 py-1 rounded">
+                                    Data Tahun {{ date('Y') }}
+                                </p>
                             </div>
-                            <span class="bg-cyan-100 text-cyan-700 p-2 rounded-lg">
-                                <svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                            <div class="p-3 bg-white/20 rounded-xl backdrop-blur-sm">
+                                <svg class="w-6 h-6 text-white" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                                     <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12h6m-6 4h6m2 5H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z"></path>
                                 </svg>
-                            </span>
+                            </div>
                         </div>
-                        <p class="text-xs text-gray-400 mt-4">Tahun Berjalan {{ date('Y') }}</p>
                     </div>
 
-                    <div class="bg-white rounded-2xl shadow-sm hover:shadow-lg transition p-6 border border-gray-100 relative overflow-hidden group">
-                        <div class="absolute -right-6 -top-6 p-4 opacity-5 group-hover:scale-110 transition transform group-hover:opacity-10">
-                            <svg class="w-32 h-32 text-purple-600" fill="currentColor" viewBox="0 0 20 20">
+                    <div class="bg-gradient-to-br from-purple-600 to-pink-500 rounded-2xl p-6 shadow-lg text-white relative overflow-hidden group hover:scale-[1.02] transition-transform duration-300">
+                        <div class="absolute right-0 top-0 opacity-10 transform translate-x-2 -translate-y-2">
+                            <svg class="w-24 h-24" fill="currentColor" viewBox="0 0 20 20">
                                 <path d="M13 6a3 3 0 11-6 0 3 3 0 016 0zM18 8a2 2 0 11-4 0 2 2 0 014 0zM14 15a4 4 0 00-8 0v3h8v-3zM6 8a2 2 0 11-4 0 2 2 0 014 0zM16 18v-3a5.972 5.972 0 00-.75-2.906A3.005 3.005 0 0119 15v3h-3zM4.75 12.094A5.973 5.973 0 004 15v3H1v-3a3 3 0 013.75-2.906z"></path>
                             </svg>
                         </div>
-                        <div class="flex justify-between items-start">
+
+                        <div class="relative z-10 flex justify-between items-start">
                             <div>
-                                <h4 class="text-gray-500 text-xs font-bold uppercase tracking-wider">
-                                    {{ Auth::user()->role == 'superadmin' ? 'Total Pegawai (Semua)' : 'Pegawai Terdaftar' }}
+                                <h4 class="text-purple-100 text-xs font-bold uppercase tracking-wider">
+                                    {{ Auth::user()->role == 'superadmin' ? 'Total Pegawai' : 'Pegawai Terdaftar' }}
                                 </h4>
-                                <span class="text-3xl font-extrabold text-gray-800 mt-2 block">
+                                <span class="text-3xl font-extrabold mt-2 block">
                                     {{ $jumlah_pegawai }}
                                 </span>
+                                <p class="text-xs text-purple-100 mt-2 bg-white/20 inline-block px-2 py-1 rounded">
+                                    ASN & Non-ASN
+                                </p>
                             </div>
-                            <span class="bg-purple-100 text-purple-700 p-2 rounded-lg">
-                                <svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                            <div class="p-3 bg-white/20 rounded-xl backdrop-blur-sm">
+                                <svg class="w-6 h-6 text-white" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                                     <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M17 20h5v-2a3 3 0 00-5.356-1.857M17 20H7m10 0v-2c0-.656-.126-1.283-.356-1.857M7 20H2v-2a3 3 0 015.356-1.857M7 20v-2c0-.656.126-1.283.356-1.857m0 0a5.002 5.002 0 019.288 0M15 7a3 3 0 11-6 0 3 3 0 016 0zm6 3a2 2 0 11-4 0 2 2 0 014 0zM7 10a2 2 0 11-4 0 2 2 0 014 0z"></path>
                                 </svg>
-                            </span>
+                            </div>
                         </div>
-                        <p class="text-xs text-gray-400 mt-4">Termasuk ASN & Non-ASN</p>
                     </div>
 
-                    <div class="bg-white rounded-2xl shadow-sm hover:shadow-lg transition p-6 border border-gray-100 relative overflow-hidden group">
-                        <div class="absolute -right-6 -top-6 p-4 opacity-5 group-hover:scale-110 transition transform group-hover:opacity-10">
-                            <svg class="w-32 h-32 text-orange-600" fill="currentColor" viewBox="0 0 20 20">
+                    <div class="bg-gradient-to-br from-orange-500 to-yellow-400 rounded-2xl p-6 shadow-lg text-white relative overflow-hidden group hover:scale-[1.02] transition-transform duration-300">
+                        <div class="absolute right-0 top-0 opacity-10 transform translate-x-2 -translate-y-2">
+                            <svg class="w-24 h-24" fill="currentColor" viewBox="0 0 20 20">
                                 <path fill-rule="evenodd" d="M6 6V5a3 3 0 013-3h2.25a3 3 0 013 3v1h2a2 2 0 012 2v9a2 2 0 01-2 2H5a2 2 0 01-2-2V8a2 2 0 012-2h1zm5-1a1 1 0 100 2 1 1 0 000-2z" clip-rule="evenodd" />
                             </svg>
                         </div>
-                        <div class="flex justify-between items-start">
+
+                        <div class="relative z-10 flex justify-between items-start">
                             <div>
-                                <h4 class="text-gray-500 text-xs font-bold uppercase tracking-wider">
+                                <h4 class="text-orange-100 text-xs font-bold uppercase tracking-wider">
                                     {{ Auth::user()->role == 'superadmin' ? 'Master Jabatan' : 'Jabatan Terisi' }}
                                 </h4>
-                                <span class="text-3xl font-extrabold text-gray-800 mt-2 block">
+                                <span class="text-3xl font-extrabold mt-2 block">
                                     {{ $jumlah_jabatan }}
                                 </span>
+                                <p class="text-xs text-orange-100 mt-2 bg-white/20 inline-block px-2 py-1 rounded">
+                                    Variasi Jabatan
+                                </p>
                             </div>
-                            <span class="bg-orange-100 text-orange-700 p-2 rounded-lg">
-                                <svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                            <div class="p-3 bg-white/20 rounded-xl backdrop-blur-sm">
+                                <svg class="w-6 h-6 text-white" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                                     <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M21 13.255A23.931 23.931 0 0112 15c-3.183 0-6.22-.62-9-1.745M16 6V4a2 2 0 00-2-2h-4a2 2 0 00-2 2v2m4 6h.01M5 20h14a2 2 0 002-2V8a2 2 0 00-2-2H5a2 2 0 00-2 2v10a2 2 0 002 2z"></path>
                                 </svg>
-                            </span>
+                            </div>
                         </div>
-                        <p class="text-xs text-gray-400 mt-4">Variasi Jabatan di Sekolah</p>
                     </div>
 
                 </div>
