@@ -11,7 +11,7 @@
     <div class="max-w-4xl mx-auto">
         <div class="flex justify-between items-center mb-8">
             <div>
-                <h1 class="text-2xl font-bold text-gray-800">System Update</h1>
+                <h1 class="text-2xl font-bold text-gray-800">System Update SPPD</h1>
                 <p class="text-gray-500 text-sm">Tarik pembaruan terbaru dari Repository GitHub.</p>
             </div>
             <a href="{{ route('dashboard') }}" class="bg-gray-200 text-gray-700 px-4 py-2 rounded-lg hover:bg-gray-300 transition">
