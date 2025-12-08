@@ -368,8 +368,24 @@
                     <table class="tabel-noborder">
                         <tr>
                             <td>V.</td>
-                            <td> Tiba di<br> Pada Tanggal<br> {{ $pejabat }}:<br><br><br><br><strong>{{ $sppd->pejabat_penerbit }}</strong><br>NIP. {{ $nip_pejabat }}</td>
-                            <td>: {{ $sekolah->nama_sekolah }}<br>: {{ \Carbon\Carbon::parse($sppd->tanggal_kembali)->translatedFormat('d F Y') }}</td>
+                            <td>Tiba di</td>
+                            <td>:</td>
+                            <td>{{ $sekolah->nama_sekolah }}</td>
+                        </tr>
+                        <tr>
+                            <td></td>
+                            <td>Pada Tanggal</td>
+                            <td>:</td>
+                            <td>{{ \Carbon\Carbon::parse($sppd->tanggal_kembali)->translatedFormat('d F Y') }}</td>
+                        </tr>
+                        <tr>
+                            <td></td>
+                            <td>{{ $pejabat }}</td>
+                            <td></td>
+                            <td><br><br><br><br></td>
+                        </tr>
+                        <tr>
+                            <td colspan="4" style="padding-left: 15px;"><strong class="text-underline">{{ $sppd->pejabat_penerbit }}</strong><br>NIP. {{ $nip_pejabat }}</td>
                         </tr>
                     </table>
                 </td>
