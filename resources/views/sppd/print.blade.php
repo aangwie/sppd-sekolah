@@ -258,7 +258,6 @@
                 <td>{{ $sppd->keterangan }}</td>
             </tr>
         </table>
-
         <div class="ttd-wrapper">
             <div class="ttd-box">
                 Dikeluarkan di: {{ $sppd->tempat_terbit }}<br>
@@ -273,7 +272,7 @@
             <div style="clear: both;"></div>
         </div>
     </div>
-
+    {{-- Surat Baru Bagian SPT --}}
     <div class="container page-break">
         <table class="table-border">
             <tr>
@@ -281,13 +280,25 @@
                 <td width="50%">
                     <table class="tabel-noborder">
                         <tr>
-                            <td>Berangkat dari<br>Ke<br>Pada Tanggal<br>{{ $pejabat }}</td>
-                            <td>:<br>:<br>:<br>:</td>
-                            <td>{{ $sppd->asal_keberangkatan }}<br>{{ $sppd->tempat_tujuan }}<br>
-                                {{ \Carbon\Carbon::parse($sppd->tanggal_berangkat)->translatedFormat('d F Y') }}<br>
-                                {{ $sekolah->nama_sekolah }}<br><br><br><strong class="text-underline">{{ $sppd->pejabat_penerbit }}</strong><br>
-                                NIP. {{ $nip_pejabat }}
-                            </td>
+                            <td>Berangkat dari</td>
+                            <td>:</td>
+                            <td>{{ $sppd->asal_keberangkatan }}</td>
+                        </tr>
+                        <tr>
+                            <td>Ke</td>
+                            <td>:</td>
+                            <td>{{ $sppd->tempat_tujuan }}</td>
+                        </tr>
+                        <tr>
+                            <td>Pada Tanggal</td>
+                            <td>:</td>
+                            <td>{{ \Carbon\Carbon::parse($sppd->tanggal_berangkat)->translatedFormat('d F Y') }}</td>
+                        </tr>
+                        <tr>
+                            <td>{{ $pejabat }}</td>
+                            <td>:</td>
+                            <td>{{ $sekolah->nama_sekolah }}<br><br><br><strong class="text-underline">{{ $sppd->pejabat_penerbit }}</strong><br>
+                                NIP. {{ $nip_pejabat }}</td>
                         </tr>
                     </table>
                 </td>
