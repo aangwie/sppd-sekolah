@@ -12,7 +12,7 @@
 </head>
 <body class="bg-[#F3F4F6] min-h-screen flex items-center justify-center p-4 md:p-8">
 
-    <div class="bg-white w-full max-w-5xl rounded-3xl shadow-2xl overflow-hidden flex flex-col md:flex-row">
+    <div class="bg-white w-full max-w-6xl rounded-3xl shadow-2xl overflow-hidden flex flex-col md:flex-row">
 
         <div class="hidden md:flex md:w-2/5 bg-gradient-to-br from-blue-600 to-indigo-800 p-12 text-white flex-col justify-between relative overflow-hidden">
             <div class="absolute top-0 left-0 w-full h-full opacity-10 pointer-events-none">
@@ -33,7 +33,7 @@
             </div>
         </div>
 
-        <div class="w-full md:w-3/5 p-8 md:p-12 lg:p-16 bg-white relative">
+        <div class="w-full md:w-3/5 bg-gradient-to-br from-indigo-800 to-white-600 p-8 md:p-12 lg:p-16 bg-white relative">
              <div class="absolute top-6 right-6 md:hidden">
                  <a href="{{ route('login') }}" class="text-sm text-blue-600 font-semibold hover:underline">Sudah punya akun?</a>
              </div>
@@ -47,9 +47,12 @@
                             <svg class="h-5 w-5 text-red-400" viewBox="0 0 20 20" fill="currentColor"><path fill-rule="evenodd" d="M10 18a8 8 0 100-16 8 8 0 000 16zM8.707 7.293a1 1 0 00-1.414 1.414L8.586 10l-1.293 1.293a1 1 0 101.414 1.414L10 11.414l1.293 1.293a1 1 0 001.414-1.414L11.414 10l1.293-1.293a1 1 0 00-1.414-1.414L10 8.586 8.707 7.293z" clip-rule="evenodd"/></svg>
                         </div>
                         <div class="ml-3">
-                            <p class="text-sm text-red-700">
-                                Terdapat kesalahan pada inputan Anda.
-                            </p>
+                            <p class="text-sm text-red-700 font-bold">Gagal Mendaftar:</p>
+                            <ul class="list-disc ml-4 text-sm text-red-600">
+                                @foreach ($errors->all() as $error)
+                                    <li>{{ $error }}</li>
+                                @endforeach
+                            </ul>
                         </div>
                     </div>
                 </div>
@@ -70,12 +73,14 @@
                                 class="w-full px-4 py-3 rounded-lg bg-gray-50 border border-gray-200 placeholder-gray-400 text-gray-800 focus:bg-white focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-transparent transition @error('npsn') border-red-500 ring-red-200 @enderror" placeholder="Contoh: 12345678">
                              @error('npsn') <p class="text-red-500 text-xs mt-1">{{ $message }}</p> @enderror
                         </div>
+
                         <div class="col-span-1">
                             <label for="nama_sekolah" class="block text-sm font-medium text-gray-700 mb-1">Nama Sekolah <span class="text-red-500">*</span></label>
                             <input type="text" name="nama_sekolah" id="nama_sekolah" value="{{ old('nama_sekolah') }}" required
-                                class="w-full px-4 py-3 rounded-lg bg-gray-50 border border-gray-200 placeholder-gray-400 text-gray-800 focus:bg-white focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-transparent transition @error('nama_sekolah') border-red-500 ring-red-200 @enderror" placeholder="Contoh: SMAN 1 Jakarta">
+                                class="w-full px-4 py-3 rounded-lg bg-gray-50 border border-gray-200 placeholder-gray-400 text-gray-800 focus:bg-white focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-transparent transition @error('nama_sekolah') border-red-500 ring-red-200 @enderror" placeholder="Cth: SMP Negeri 6 Sudimoro">
                                 @error('nama_sekolah') <p class="text-red-500 text-xs mt-1">{{ $message }}</p> @enderror
                         </div>
+
                         <div class="col-span-1 md:col-span-2">
                             <label for="alamat_sekolah" class="block text-sm font-medium text-gray-700 mb-1">Alamat Lengkap <span class="text-red-500">*</span></label>
                             <textarea name="alamat_sekolah" id="alamat_sekolah" rows="2" required
@@ -91,17 +96,21 @@
                         Akun Administrator
                     </h3>
                      <div class="grid grid-cols-1 md:grid-cols-2 gap-x-6 gap-y-4">
+                        
                         <div class="col-span-1 md:col-span-2">
                             <label for="name" class="block text-sm font-medium text-gray-700 mb-1">Nama Lengkap Admin <span class="text-red-500">*</span></label>
                             <input type="text" name="name" id="name" value="{{ old('name') }}" required
                                 class="w-full px-4 py-3 rounded-lg bg-gray-50 border border-gray-200 placeholder-gray-400 text-gray-800 focus:bg-white focus:outline-none focus:ring-2 focus:ring-indigo-500 focus:border-transparent transition @error('name') border-red-500 ring-red-200 @enderror" placeholder="Contoh: Budi Santoso, S.Pd">
+                                @error('name') <p class="text-red-500 text-xs mt-1">{{ $message }}</p> @enderror
                         </div>
+
                         <div class="col-span-1">
                             <label for="email" class="block text-sm font-medium text-gray-700 mb-1">Email (Username Login) <span class="text-red-500">*</span></label>
                             <input type="email" name="email" id="email" value="{{ old('email') }}" required
                                 class="w-full px-4 py-3 rounded-lg bg-gray-50 border border-gray-200 placeholder-gray-400 text-gray-800 focus:bg-white focus:outline-none focus:ring-2 focus:ring-indigo-500 focus:border-transparent transition @error('email') border-red-500 ring-red-200 @enderror" placeholder="admin@sekolah.sch.id">
                                 @error('email') <p class="text-red-500 text-xs mt-1">{{ $message }}</p> @enderror
                         </div>
+
                         <div class="col-span-1">
                             <label for="password" class="block text-sm font-medium text-gray-700 mb-1">Password <span class="text-red-500">*</span></label>
                             <input type="password" name="password" id="password" required
