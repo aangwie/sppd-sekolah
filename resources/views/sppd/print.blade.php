@@ -352,7 +352,7 @@
                         <tr>
                             <td>V.</td>
                             <td> Tiba di<br> Pada Tanggal<br> {{ $pejabat }}:<br><br><br><br><strong>{{ $sppd->pejabat_penerbit }}</strong><br>NIP. {{ $nip_pejabat }}</td>
-                            <td>: {{ $sekolah->nama_sekolah }}<br>: {{ $sppd->tanggal_kembali }}</td>
+                            <td>: {{ $sekolah->nama_sekolah }}<br>: {{ \Carbon\Carbon::parse($sppd->tanggal_kembali)->translatedFormat('d F Y') }}</td>
                         </tr>
                     </table>
                 </td>
