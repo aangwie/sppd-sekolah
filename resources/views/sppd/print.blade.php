@@ -96,7 +96,7 @@
 
         .text-left-special {
             text-align: left;
-            margin-left: 60%;
+            margin-left: 58%;
         }
 
         .text-right {
@@ -157,9 +157,15 @@
             </tr>
         </table>
 
-        <div class="text-left-special" style="font-size: 12pt;">Lembar ke: 1</div>
-        <div class="text-left-special" style="font-size: 12pt;">Kode No: .........</div>
-        <div class="text-left-special" style="font-size: 12pt;">Nomor: {{ $sppd->nomor_surat }}</div>
+        <div class="text-left-special" style="font-size: 12pt;">
+            <table class="tabel-noborder">
+                <tr>
+                    <td>Lembar ke<br>Kode No<br>Nomor</td>
+                    <td>:<br>:<br>:</td>
+                    <td>1<br>..........<br>{{ $sppd->nomor_surat }}</td>
+                </tr>
+            </table>
+        </div>
 
         <div class="judul-surat">SURAT PERJALANAN DINAS (SPD)</div>
         <br>
