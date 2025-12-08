@@ -146,13 +146,13 @@ class SppdController extends Controller
         $sekolah = Sekolah::where('npsn', $user->npsn)->first();
         $pemda = Pemda::first();
 
-        // --- LOGIKA BARU: KONVERSI GAMBAR KE BASE64 ---
+        // --- LOGIKA BARU: KONVERSI GAMBAR KE BASE64 (Anti Gagal) ---
         $logo_base64 = null;
         if ($pemda && $pemda->logo) {
-            // Kita cari path fisik gambarnya
-            $path = public_path('storage/' . $pemda->logo);
+            // Gunakan storage_path() agar langsung ke file fisik (bypass symlink/public)
+            $path = storage_path('app/public/' . $pemda->logo);
 
-            // Cek apakah file ada?
+            // Cek apakah file fisik ada?
             if (file_exists($path)) {
                 $type = pathinfo($path, PATHINFO_EXTENSION);
                 $data = file_get_contents($path);
@@ -176,6 +176,7 @@ class SppdController extends Controller
         // JANGAN LUPA: Kirim variabel $logo_base64 ke view
         $pdf = \Barryvdh\DomPDF\Facade\Pdf::loadView('sppd.print', compact('sppd', 'sekolah', 'pemda', 'pejabat', 'nip_pejabat', 'logo_base64'));
 
+        // Ukuran F4
         $customPaper = array(0, 0, 609.4488, 935.433);
         $pdf->setPaper($customPaper, 'portrait');
 
