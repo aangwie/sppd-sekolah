@@ -145,8 +145,8 @@
         <table class="kop-table">
             <tr>
                 <td width="15%" align="center">
-                    @if($pemda->logo)
-                    <img src="{{ public_path('storage/' . $pemda->logo) }}" class="kop-logo" alt="Logo">
+                    @if($logo_base64)
+                    <img src="{{ $logo_base64 }}" class="kop-logo" alt="Logo">
                     @endif
                 </td>
                 <td align="center">
@@ -395,8 +395,8 @@
         <table class="kop-table">
             <tr>
                 <td width="15%" align="center">
-                    @if($pemda->logo)
-                    <img src="{{ public_path('storage/' . $pemda->logo) }}" class="kop-logo" alt="Logo">
+                    @if($logo_base64)
+                    <img src="{{ $logo_base64 }}" class="kop-logo" alt="Logo">
                     @endif
                 </td>
                 <td align="center">
@@ -421,7 +421,8 @@
                             <td>Peraturan Daerah Kabupaten Pacitan Nomor 10 Tahun 2023 tentang APBD Kabupaten Pacitan Tahun Anggaran 2024<br>
                                 Peraturan Kepala Daerah Kabupaten Pacitan Nomor 142 Tahun 2023 tentang APBD Kabupaten Pacitan Tahun Anggaran 2024<br>
                                 Dokumen RKAS BOS {{ $sekolah->nama_sekolah }} Kabupaten Pacitan Tahun 2025<br>
-                                {{ $sppd->dasar_surat }}</td>
+                                {{ $sppd->dasar_surat }}
+                            </td>
                         </tr>
                     </table>
                 </td>

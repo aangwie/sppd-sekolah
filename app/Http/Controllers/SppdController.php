@@ -138,38 +138,43 @@ class SppdController extends Controller
     {
         $user = Auth::user();
 
-        // 1. Ambil Data Surat Lengkap
         $sppd = Sppd::with(['pegawai.jabatan', 'pegawai.golongan'])
             ->where('id', $id)
             ->where('npsn_sekolah', $user->npsn)
             ->firstOrFail();
 
-        // 2. Ambil Data Sekolah
         $sekolah = Sekolah::where('npsn', $user->npsn)->first();
-
-        // 3. Ambil Data Pemda
         $pemda = Pemda::first();
 
-        // 4. LOGIKA PENTING (YANG MENYEBABKAN ERROR JIKA HILANG)
-        // Mencari Siapa Pejabat Penerbit Surat Ini di database Pegawai
+        // --- LOGIKA BARU: KONVERSI GAMBAR KE BASE64 ---
+        $logo_base64 = null;
+        if ($pemda && $pemda->logo) {
+            // Kita cari path fisik gambarnya
+            $path = public_path('storage/' . $pemda->logo);
+
+            // Cek apakah file ada?
+            if (file_exists($path)) {
+                $type = pathinfo($path, PATHINFO_EXTENSION);
+                $data = file_get_contents($path);
+                // Buat string base64
+                $logo_base64 = 'data:image/' . $type . ';base64,' . base64_encode($data);
+            }
+        }
+        // ----------------------------------------------
+
+        // Logika Pejabat (Sama seperti sebelumnya)
         $data_pejabat = Pegawai::with('jabatan')
             ->where('npsn_sekolah', $user->npsn)
             ->where('nama_pegawai', $sppd->pejabat_penerbit)
             ->first();
 
-        // Tentukan Nama Jabatan (Jika ketemu ambil jabatannya, jika tidak default 'Kepala Sekolah')
         $pejabat = $data_pejabat ? ($data_pejabat->jabatan->nama_jabatan ?? 'Kepala Sekolah') : 'Kepala Sekolah';
-
-        // Tentukan NIP (Jika ketemu ambil NIP, jika tidak strip)
         $nip_pejabat = $data_pejabat ? $data_pejabat->nip : '-';
 
-        // 5. Setup Tanggal Bahasa Indonesia
         \Carbon\Carbon::setLocale('id');
 
-        // 6. Generate PDF
-        // PERHATIKAN BAGIAN COMPACT DI BAWAH INI
-        // Pastikan 'pejabat' dan 'nip_pejabat' ada di dalam kurung!
-        $pdf = \Barryvdh\DomPDF\Facade\Pdf::loadView('sppd.print', compact('sppd', 'sekolah', 'pemda', 'pejabat', 'nip_pejabat'));
+        // JANGAN LUPA: Kirim variabel $logo_base64 ke view
+        $pdf = \Barryvdh\DomPDF\Facade\Pdf::loadView('sppd.print', compact('sppd', 'sekolah', 'pemda', 'pejabat', 'nip_pejabat', 'logo_base64'));
 
         $customPaper = array(0, 0, 609.4488, 935.433);
         $pdf->setPaper($customPaper, 'portrait');
