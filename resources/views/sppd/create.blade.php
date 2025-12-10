@@ -1,169 +1,191 @@
 @extends('layouts.app')
-@section('title', 'Judul Halaman di Browser')
-@section('header_title', 'Judul di Header Putih')
+
+@section('title', 'Buat SPPD Baru')
+@section('header_title', 'Formulir SPPD Lengkap')
+
 @section('content')
-<div class="bg-gradient-to-r from-blue-700 to-indigo-800 px-8 py-5 flex justify-between items-center">
-    <h1 class="text-xl font-bold text-white flex items-center">
-        <svg class="w-6 h-6 mr-2" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12h6m-6 4h6m2 5H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z"></path>
-        </svg>
-        Formulir Surat Perintah Perjalanan Dinas
-    </h1>
-    <a href="{{ route('sppd.index') }}" class="text-blue-100 hover:text-white text-sm">Kembali</a>
-</div>
 
-<form action="{{ route('sppd.store') }}" method="POST" class="p-8 space-y-8">
-    @csrf
+<link href="https://cdn.jsdelivr.net/npm/select2@4.1.0-rc.0/dist/css/select2.min.css" rel="stylesheet" />
+<style>
+    .select2-container .select2-selection--multiple {
+        min-height: 45px !important;
+        border: 1px solid #d1d5db !important;
+        border-radius: 0.75rem !important;
+        padding: 5px !important;
+    }
 
-    <div>
-        <h3 class="text-blue-600 font-bold border-b border-blue-100 pb-2 mb-4">1. Identitas Surat</h3>
-        <div class="grid grid-cols-1 md:grid-cols-3 gap-6">
-            <div class="md:col-span-1">
-                <label class="block text-sm font-semibold text-gray-700 mb-2">Nomor Surat</label>
-                <input type="text" name="nomor_surat" required
-                    value="{{ $sekolah->kode_surat }}/ ... /{{ $sekolah->kode_lembaga }}"
-                    class="w-full border-gray-300 rounded-lg px-4 py-2 border focus:ring-blue-500 font-mono text-sm"
-                    placeholder="Nomor Surat Lengkap">
-                <p class="text-xs text-gray-400 mt-1">Sesuaikan nomor urut di tengah.</p>
-            </div>
+    .select2-container--default .select2-selection--multiple .select2-selection__choice {
+        background-color: #eff6ff !important;
+        border: 1px solid #bfdbfe !important;
+        color: #1e40af !important;
+        border-radius: 0.375rem !important;
+        padding: 2px 8px;
+    }
+</style>
 
-            <div>
-                <label class="block text-sm font-semibold text-gray-700 mb-2">Tanggal Surat Di Keluarkan</label>
-                <input type="date" name="tanggal_surat" value="{{ date('Y-m-d') }}" required class="w-full border-gray-300 rounded-lg px-4 py-2 border focus:ring-blue-500">
-            </div>
+<div class="max-w-5xl mx-auto bg-white rounded-2xl shadow-lg border border-gray-100 overflow-hidden">
 
-            <div>
-                <label class="block text-sm font-semibold text-gray-700 mb-2">Tempat Diterbitkan</label>
-                <input type="text" name="tempat_terbit" required placeholder="Contoh: Sudimoro" class="w-full border-gray-300 rounded-lg px-4 py-2 border focus:ring-blue-500">
-            </div>
-
-            <div>
-                <label class="block text-sm font-semibold text-gray-700 mb-2">Pejabat Penerbit</label>
-                <div class="relative">
-                    <select name="pejabat_penerbit" required
-                        class="w-full border-gray-300 rounded-lg px-4 py-2 border focus:ring-blue-500 appearance-none bg-white">
-                        <option value="" disabled selected>-- Pilih Pejabat Penandatangan --</option>
-
-                        @foreach($pejabats as $pejabat)
-                        <option value="{{ $pejabat->nama_pegawai }}">
-                            {{ $pejabat->nama_pegawai }} ({{ $pejabat->jabatan->nama_jabatan ?? 'Jabatan Tidak Diketahui' }})
-                        </option>
-                        @endforeach
-
-                        <option value="an. Kepala Sekolah">an. Kepala Sekolah (Manual/Lainnya)</option>
-                    </select>
-                    <div class="pointer-events-none absolute inset-y-0 right-0 flex items-center px-2 text-gray-700">
-                        <svg class="fill-current h-4 w-4" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 20 20">
-                            <path d="M9.293 12.95l.707.707L15.657 8l-1.414-1.414L10 10.828 5.757 6.586 4.343 8z" />
-                        </svg>
-                    </div>
-                </div>
-                <p class="text-xs text-gray-400 mt-1">Otomatis menyaring jabatan "Kepala Sekolah"</p>
-            </div>
-        </div>
+    <div class="px-8 py-6 border-b border-gray-100 bg-gray-50 flex justify-between items-center">
+        <h2 class="text-lg font-bold text-gray-800">Input Data SPPD Lengkap</h2>
+        <a href="{{ route('sppd.index') }}" class="text-sm text-gray-500 hover:text-blue-600 transition">
+            &larr; Kembali
+        </a>
     </div>
 
-    <div>
-        <h3 class="text-blue-600 font-bold border-b border-blue-100 pb-2 mb-4">2. Personil yang Diperintah</h3>
-        <div class="grid grid-cols-1 gap-6">
+    <form action="{{ route('sppd.store') }}" method="POST" class="p-8 space-y-8">
+        @csrf
+
+        <div>
+            <h3 class="text-blue-600 font-bold border-b border-blue-100 pb-2 mb-4">I. Identitas Surat</h3>
+            <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
+                <div>
+                    <label class="block text-sm font-bold text-gray-700 mb-2">Nomor Surat</label>
+                    <input type="text" name="nomor_surat" value="{{ $sekolah->kode_surat."/ ...  /".$sekolah->kode_lembaga }}" required
+                        class="w-full border-gray-300 rounded-xl px-4 py-3 border focus:ring-2 focus:ring-blue-500 outline-none">
+                </div>
+                <div>
+                    <label class="block text-sm font-bold text-gray-700 mb-2">Tanggal Surat</label>
+                    <input type="date" name="tanggal_surat" value="{{ old('tanggal_surat', date('Y-m-d')) }}" required
+                        class="w-full border-gray-300 rounded-xl px-4 py-3 border focus:ring-2 focus:ring-blue-500 outline-none">
+                </div>
+                <div>
+                    <label class="block text-sm font-bold text-gray-700 mb-2">Tempat Terbit</label>
+                    <input type="text" name="tempat_terbit" placeholder="Misal: Sudimoro" required
+                        class="w-full border-gray-300 rounded-xl px-4 py-3 border focus:ring-2 focus:ring-blue-500 outline-none">
+                </div>
+                <div>
+                    <label class="block text-sm font-bold text-gray-700 mb-2">Pejabat Penandatangan</label>
+                    <select name="pejabat_penerbit" required class="w-full border-gray-300 rounded-xl px-4 py-3 border focus:ring-2 focus:ring-blue-500 outline-none bg-white">
+                        <option value="" disabled selected>-- Pilih Pejabat --</option>
+                        @foreach($pejabats as $pejabat)
+                        <option value="{{ $pejabat->nama_pegawai }}">
+                            {{ $pejabat->nama_pegawai }} ({{ $pejabat->jabatan->nama_jabatan ?? '-' }})
+                        </option>
+                        @endforeach
+                        <option value="an. Kepala Sekolah">an. Kepala Sekolah</option>
+                    </select>
+                </div>
+            </div>
+        </div>
+
+        <div>
+            <h3 class="text-blue-600 font-bold border-b border-blue-100 pb-2 mb-4">II. Pegawai Yang Diperintah</h3>
             <div>
-                <label class="block text-sm font-semibold text-gray-700 mb-2">Pilih Pegawai</label>
-                <select name="pegawai_id" required class="w-full border-gray-300 rounded-lg px-4 py-3 border focus:ring-blue-500 bg-white">
-                    <option value="" disabled selected>-- Cari Nama Pegawai --</option>
+                <label class="block text-sm font-bold text-gray-700 mb-2">Pilih Pegawai (Bisa Lebih dari Satu)</label>
+                <select name="pegawai_ids[]" class="select2-pegawai w-full" multiple="multiple" required>
                     @foreach($pegawais as $pegawai)
                     <option value="{{ $pegawai->id }}">
-                        {{ $pegawai->nama_pegawai }} - (NIP: {{ $pegawai->nip ?? 'Non-ASN' }}) - {{ $pegawai->jabatan->nama_jabatan ?? '-' }}
+                        {{ $pegawai->nama_pegawai }} (NIP: {{ $pegawai->nip }})
                     </option>
                     @endforeach
                 </select>
-                <p class="text-xs text-gray-400 mt-1">*Hanya menampilkan pegawai di sekolah ini.</p>
             </div>
         </div>
-    </div>
 
-    <div>
-        <h3 class="text-blue-600 font-bold border-b border-blue-100 pb-2 mb-4">3. Dasar & Tujuan</h3>
-        <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
-            <div>
-                <label class="block text-sm font-semibold text-gray-700 mb-2">Dasar Surat</label>
-                <textarea name="dasar_surat" rows="3" class="w-full border-gray-300 rounded-lg px-4 py-2 border focus:ring-blue-500" placeholder="Contoh: Undangan dari Dinas Pendidikan No..."></textarea>
-            </div>
-            <div>
-                <label class="block text-sm font-semibold text-gray-700 mb-2">Maksud & Tujuan Perjalanan</label>
-                <textarea name="maksud_tujuan" rows="3" required class="w-full border-gray-300 rounded-lg px-4 py-2 border focus:ring-blue-500" placeholder="Contoh: Mengikuti Bimtek Kurikulum Merdeka"></textarea>
+        <div>
+            <h3 class="text-blue-600 font-bold border-b border-blue-100 pb-2 mb-4">III. Dasar & Tujuan</h3>
+            <div class="grid grid-cols-1 gap-6">
+                <div>
+                    <label class="block text-sm font-bold text-gray-700 mb-2">Dasar Surat</label>
+                    <textarea name="dasar_surat" rows="2" required
+                        class="w-full border-gray-300 rounded-xl px-4 py-3 border focus:ring-2 focus:ring-blue-500 outline-none"
+                        placeholder="Contoh: Undangan Dinas Pendidikan Nomor... atau DPA Sekolah Tahun 2025"></textarea>
+                </div>
+                <div>
+                    <label class="block text-sm font-bold text-gray-700 mb-2">Maksud / Tujuan Perjalanan</label>
+                    <textarea name="maksud_tujuan" rows="2" required
+                        class="w-full border-gray-300 rounded-xl px-4 py-3 border focus:ring-2 focus:ring-blue-500 outline-none"
+                        placeholder="Contoh: Mengikuti Bimtek Dapodik..."></textarea>
+                </div>
             </div>
         </div>
-    </div>
 
-    <div>
-        <h3 class="text-blue-600 font-bold border-b border-blue-100 pb-2 mb-4">4. Detail Perjalanan & Waktu</h3>
-        <div class="grid grid-cols-1 md:grid-cols-3 gap-6">
+        <div>
+            <h3 class="text-blue-600 font-bold border-b border-blue-100 pb-2 mb-4">IV. Detail Pelaksanaan</h3>
+            <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
+                <div>
+                    <label class="block text-sm font-bold text-gray-700 mb-2">Asal Keberangkatan</label>
+                    <input type="text" name="asal_keberangkatan" value="{{ old('asal_keberangkatan', $sekolah->nama_sekolah ?? 'Sekolah') }}" required
+                        class="w-full border-gray-300 rounded-xl px-4 py-3 border focus:ring-2 focus:ring-blue-500 outline-none">
+                </div>
+                <div>
+                    <label class="block text-sm font-bold text-gray-700 mb-2">Tempat Tujuan (Kota/Lokasi)</label>
+                    <input type="text" name="tempat_tujuan" required
+                        class="w-full border-gray-300 rounded-xl px-4 py-3 border focus:ring-2 focus:ring-blue-500 outline-none">
+                </div>
 
-            <div>
-                <label class="block text-sm font-semibold text-gray-700 mb-2">Asal Keberangkatan</label>
-                <input type="text" name="asal_keberangkatan" value="{{ Auth::user()->sekolah->nama_sekolah }}" class="w-full border-gray-300 rounded-lg px-4 py-2 border focus:ring-blue-500">
-            </div>
-            <div>
-                <label class="block text-sm font-semibold text-gray-700 mb-2">Tempat Tujuan</label>
-                <input type="text" name="tempat_tujuan" required class="w-full border-gray-300 rounded-lg px-4 py-2 border focus:ring-blue-500">
-            </div>
-            <div>
-                <label class="block text-sm font-semibold text-gray-700 mb-2">Jenis Kendaraan</label>
-                <select name="jenis_kendaraan" class="w-full border-gray-300 rounded-lg px-4 py-2 border focus:ring-blue-500">
-                    <option>Kendaraan Umum</option>
-                    <option>Kendaraan Dinas</option>
-                    <option>Kendaraan Pribadi</option>
-                </select>
-            </div>
+                <div>
+                    <label class="block text-sm font-bold text-gray-700 mb-2">Hari Pelaksanaan</label>
+                    <input type="text" name="hari_pelaksanaan" placeholder="Contoh: Senin s.d Rabu" required
+                        class="w-full border-gray-300 rounded-xl px-4 py-3 border focus:ring-2 focus:ring-blue-500 outline-none">
+                </div>
+                <div>
+                    <label class="block text-sm font-bold text-gray-700 mb-2">Waktu Pelaksanaan</label>
+                    <input type="text" name="waktu_pelaksanaan" placeholder="Contoh: 08.00 WIB - Selesai" required
+                        class="w-full border-gray-300 rounded-xl px-4 py-3 border focus:ring-2 focus:ring-blue-500 outline-none">
+                </div>
 
-            <div>
-                <label class="block text-sm font-semibold text-gray-700 mb-2">Tanggal Berangkat</label>
-                <input type="date" name="tanggal_berangkat" required class="w-full border-gray-300 rounded-lg px-4 py-2 border focus:ring-blue-500">
-            </div>
-            <div>
-                <label class="block text-sm font-semibold text-gray-700 mb-2">Tanggal Kembali</label>
-                <input type="date" name="tanggal_kembali" required class="w-full border-gray-300 rounded-lg px-4 py-2 border focus:ring-blue-500">
-            </div>
-            <div>
-                <label class="block text-sm font-semibold text-gray-700 mb-2">Lama Kegiatan (Hari)</label>
-                <input type="number" name="lama_hari" min="1" required class="w-full border-gray-300 rounded-lg px-4 py-2 border focus:ring-blue-500">
-            </div>
-
-            <div>
-                <label class="block text-sm font-semibold text-gray-700 mb-2">Hari Pelaksanaan</label>
-                <input type="text" name="hari_pelaksanaan" placeholder="Contoh: Senin s.d Rabu" class="w-full border-gray-300 rounded-lg px-4 py-2 border focus:ring-blue-500">
-            </div>
-            <div>
-                <label class="block text-sm font-semibold text-gray-700 mb-2">Waktu / Jam</label>
-                <input type="text" name="waktu_pelaksanaan" placeholder="Contoh: 08.00 - Selesai" class="w-full border-gray-300 rounded-lg px-4 py-2 border focus:ring-blue-500">
+                <div>
+                    <label class="block text-sm font-bold text-blue-800 mb-2">Tanggal Berangkat</label>
+                    <input type="date" name="tanggal_berangkat" required
+                        class="w-full border-blue-200 bg-blue-50 rounded-xl px-4 py-3 border focus:ring-2 focus:ring-blue-500 outline-none">
+                </div>
+                <div>
+                    <label class="block text-sm font-bold text-blue-800 mb-2">Tanggal Kembali</label>
+                    <input type="date" name="tanggal_kembali" required
+                        class="w-full border-blue-200 bg-blue-50 rounded-xl px-4 py-3 border focus:ring-2 focus:ring-blue-500 outline-none">
+                </div>
             </div>
         </div>
-    </div>
 
-    <div>
-        <h3 class="text-blue-600 font-bold border-b border-blue-100 pb-2 mb-4">5. Lain-lain (Opsional)</h3>
-        <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
-            <div>
-                <label class="block text-sm font-semibold text-gray-700 mb-2">Instansi Tujuan / Pembebanan Anggaran</label>
-                <input type="text" name="instansi_tujuan" class="w-full border-gray-300 rounded-lg px-4 py-2 border focus:ring-blue-500">
+        <div>
+            <h3 class="text-blue-600 font-bold border-b border-blue-100 pb-2 mb-4">V. Transportasi & Anggaran</h3>
+            <div class="grid grid-cols-1 md:grid-cols-3 gap-6">
+                <div>
+                    <label class="block text-sm font-bold text-gray-700 mb-2">Jenis Kendaraan</label>
+                    <select name="jenis_kendaraan" required class="w-full border-gray-300 rounded-xl px-4 py-3 border focus:ring-2 focus:ring-blue-500 outline-none bg-white">
+                        <option value="Kendaraan Dinas">Kendaraan Dinas</option>
+                        <option value="Kendaraan Umum">Kendaraan Umum</option>
+                        <option value="Kendaraan Pribadi">Kendaraan Pribadi</option>
+                    </select>
+                </div>
+                <div>
+                    <label class="block text-sm font-bold text-gray-700 mb-2">Kode Rekening (Akun)</label>
+                    <input type="text" name="kode_rekening" placeholder="Contoh: 5.1.02..."
+                        class="w-full border-gray-300 rounded-xl px-4 py-3 border focus:ring-2 focus:ring-blue-500 outline-none">
+                </div>
+                <div>
+                    <label class="block text-sm font-bold text-gray-700 mb-2">Instansi Tujuan (Detail)</label>
+                    <input type="text" name="instansi_tujuan" placeholder="Nama Dinas/Hotel/Gedung"
+                        class="w-full border-gray-300 rounded-xl px-4 py-3 border focus:ring-2 focus:ring-blue-500 outline-none">
+                </div>
             </div>
-            <div>
-                <label class="block text-sm font-semibold text-gray-700 mb-2">Kode Rekening</label>
-                <input type="text" name="kode_rekening" class="w-full border-gray-300 rounded-lg px-4 py-2 border focus:ring-blue-500">
-            </div>
-            <div class="md:col-span-2">
-                <label class="block text-sm font-semibold text-gray-700 mb-2">Keterangan Tambahan</label>
-                <textarea name="keterangan" rows="2" class="w-full border-gray-300 rounded-lg px-4 py-2 border focus:ring-blue-500"></textarea>
+            <div class="mt-4">
+                <label class="block text-sm font-bold text-gray-700 mb-2">Keterangan Tambahan (Opsional)</label>
+                <textarea name="keterangan" rows="2"
+                    class="w-full border-gray-300 rounded-xl px-4 py-3 border focus:ring-2 focus:ring-blue-500 outline-none"></textarea>
             </div>
         </div>
-    </div>
 
-    <div class="flex items-center justify-end gap-4 pt-6 border-t border-gray-100">
-        <a href="{{ route('sppd.index') }}" class="px-6 py-3 bg-gray-100 text-gray-600 rounded-lg font-bold hover:bg-gray-200 transition">Batal</a>
-        <button type="submit" class="px-8 py-3 bg-blue-600 text-white rounded-lg font-bold shadow-lg hover:bg-blue-700 transform hover:-translate-y-1 transition">
-            Terbitkan Surat Perintah
-        </button>
-    </div>
+        <div class="pt-6 border-t border-gray-100 flex justify-end gap-3">
+            <a href="{{ route('sppd.index') }}" class="px-6 py-3 bg-gray-200 text-gray-700 font-bold rounded-xl hover:bg-gray-300 transition">Batal</a>
+            <button type="submit" class="px-8 py-3 bg-blue-600 text-white font-bold rounded-xl shadow-lg hover:bg-blue-700 transition transform hover:-translate-y-1">
+                Simpan Data SPPD
+            </button>
+        </div>
+    </form>
+</div>
 
-</form>
+<script src="https://code.jquery.com/jquery-3.6.0.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/select2@4.1.0-rc.0/dist/js/select2.min.js"></script>
+<script>
+    $(document).ready(function() {
+        $('.select2-pegawai').select2({
+            placeholder: "Cari dan Pilih Pegawai...",
+            allowClear: true,
+            width: '100%'
+        });
+    });
+</script>
+
 @endsection

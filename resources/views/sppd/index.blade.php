@@ -1,21 +1,26 @@
 @extends('layouts.app')
+
 @section('title', 'Arsip SPPD')
 @section('header_title', 'Daftar SPPD')
+
 @section('content')
+
 <div class="flex-1 flex flex-col overflow-hidden">
     <header class="bg-white border-b border-gray-200 px-6 py-4 flex justify-between items-center">
         <h1 class="text-xl font-bold text-gray-800">Arsip SPPD</h1>
-        <a href="{{ route('sppd.create') }}" class="bg-blue-600 hover:bg-blue-700 text-white px-4 py-2 rounded-lg font-medium shadow flex items-center">
-            <svg class="w-4 h-4 mr-2" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 4v16m8-8H4"></path>
-            </svg>
+        <a href="{{ route('sppd.create') }}" class="bg-blue-600 hover:bg-blue-700 text-white px-4 py-2 rounded-lg font-medium shadow flex items-center transition transform hover:-translate-y-0.5">
+            <svg class="w-4 h-4 mr-2" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 4v16m8-8H4"></path></svg>
             Buat Surat Baru
         </a>
     </header>
 
     <main class="flex-1 overflow-x-hidden overflow-y-auto bg-gray-50 p-6">
+        
         @if(session('success'))
-        <div class="bg-green-100 border-l-4 border-green-500 text-green-700 p-4 mb-4 rounded">{{ session('success') }}</div>
+        <div class="bg-green-100 border-l-4 border-green-500 text-green-700 p-4 mb-6 rounded shadow-sm flex items-center">
+            <svg class="w-5 h-5 mr-2" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M5 13l4 4L19 7"></path></svg>
+            {{ session('success') }}
+        </div>
         @endif
 
         <div class="bg-white rounded-xl shadow border border-gray-200 overflow-hidden">
@@ -33,42 +38,55 @@
                     <tbody class="divide-y divide-gray-100">
                         @forelse($sppds as $sppd)
                         <tr class="hover:bg-gray-50 transition">
-                            <td class="px-6 py-4 font-bold text-gray-800">{{ $sppd->nomor_surat }}</td>
-                            <td class="px-6 py-4">
-                                <div class="text-gray-900 font-medium">{{ $sppd->pegawai->nama_pegawai }}</div>
-                                <div class="text-xs text-gray-500">NIP: {{ $sppd->pegawai->nip ?? '-' }}</div>
+                            <td class="px-6 py-4 font-bold text-gray-800 align-top">
+                                {{ $sppd->nomor_surat }}
                             </td>
-                            <td class="px-6 py-4">
-                                <div class="text-gray-900">{{ $sppd->tempat_tujuan }}</div>
-                                <div class="text-xs text-gray-500 truncate max-w-xs">{{ Str::limit($sppd->maksud_tujuan, 40) }}</div>
+
+                            <td class="px-6 py-4 align-top">
+                                <div class="flex flex-col gap-2">
+                                    @forelse($sppd->pegawais as $pgw)
+                                        <div class="border-b border-gray-100 last:border-0 pb-1 last:pb-0">
+                                            <div class="text-gray-900 font-medium">{{ $pgw->nama_pegawai }}</div>
+                                            <div class="text-xs text-gray-500">NIP: {{ $pgw->nip ?? '-' }}</div>
+                                        </div>
+                                    @empty
+                                        <span class="text-red-400 italic text-xs">Data pegawai tidak ditemukan</span>
+                                    @endforelse
+                                </div>
                             </td>
-                            <td class="px-6 py-4">
-                                <span class="bg-blue-100 text-blue-700 px-2 py-1 rounded text-xs font-semibold">
-                                    {{ \Carbon\Carbon::parse($sppd->tanggal_berangkat)->format('d M') }} -
+
+                            <td class="px-6 py-4 align-top">
+                                <div class="text-gray-900 font-medium">{{ $sppd->tempat_tujuan }}</div>
+                                <div class="text-xs text-gray-500 mt-1 max-w-xs leading-relaxed">
+                                    {{ Str::limit($sppd->maksud_tujuan, 50) }}
+                                </div>
+                            </td>
+
+                            <td class="px-6 py-4 align-top whitespace-nowrap">
+                                <span class="bg-blue-50 text-blue-700 px-2.5 py-1 rounded-md text-xs font-semibold border border-blue-100">
+                                    {{ \Carbon\Carbon::parse($sppd->tanggal_berangkat)->format('d M') }} - 
                                     {{ \Carbon\Carbon::parse($sppd->tanggal_kembali)->format('d M Y') }}
                                 </span>
+                                <div class="text-[10px] text-gray-400 mt-1 text-center">
+                                    {{ $sppd->lama_hari }} Hari
+                                </div>
                             </td>
-                            <td class="px-6 py-4 text-center">
+
+                            <td class="px-6 py-4 text-center align-top">
                                 <div class="flex items-center justify-center space-x-2">
-
-                                    <a href="{{ route('sppd.print', $sppd->id) }}" target="_blank" class="bg-blue-600 text-white p-2 rounded hover:bg-blue-700" title="Cetak PDF">
-                                        <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M17 17h2a2 2 0 002-2v-4a2 2 0 00-2-2H5a2 2 0 00-2 2v4a2 2 0 002 2h2m2 4h6a2 2 0 002-2v-4a2 2 0 00-2-2H9a2 2 0 00-2 2v4a2 2 0 002 2zm8-12V5a2 2 0 00-2-2H9a2 2 0 00-2 2v4h10z"></path>
-                                        </svg>
+                                    
+                                    <a href="{{ route('sppd.print', $sppd->id) }}" target="_blank" class="bg-blue-600 text-white p-2 rounded-lg hover:bg-blue-700 shadow-sm transition" title="Cetak PDF">
+                                        <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M17 17h2a2 2 0 002-2v-4a2 2 0 00-2-2H5a2 2 0 00-2 2v4a2 2 0 002 2h2m2 4h6a2 2 0 002-2v-4a2 2 0 00-2-2H9a2 2 0 00-2 2v4a2 2 0 002 2zm8-12V5a2 2 0 00-2-2H9a2 2 0 00-2 2v4h10z"></path></svg>
                                     </a>
 
-                                    <a href="{{ route('sppd.edit', $sppd->id) }}" class="bg-yellow-500 text-white p-2 rounded hover:bg-yellow-600" title="Edit">
-                                        <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M11 5H6a2 2 0 00-2 2v11a2 2 0 002 2h11a2 2 0 002-2v-5m-1.414-9.414a2 2 0 112.828 2.828L11.828 15H9v-2.828l8.586-8.586z"></path>
-                                        </svg>
+                                    <a href="{{ route('sppd.edit', $sppd->id) }}" class="bg-yellow-500 text-white p-2 rounded-lg hover:bg-yellow-600 shadow-sm transition" title="Edit Data">
+                                        <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M11 5H6a2 2 0 00-2 2v11a2 2 0 002 2h11a2 2 0 002-2v-5m-1.414-9.414a2 2 0 112.828 2.828L11.828 15H9v-2.828l8.586-8.586z"></path></svg>
                                     </a>
 
-                                    <form action="{{ route('sppd.destroy', $sppd->id) }}" method="POST" onsubmit="return confirm('Hapus surat ini?')">
+                                    <form action="{{ route('sppd.destroy', $sppd->id) }}" method="POST" onsubmit="return confirm('Apakah Anda yakin ingin menghapus surat ini? Data tidak bisa dikembalikan.')">
                                         @csrf @method('DELETE')
-                                        <button class="bg-red-600 text-white p-2 rounded hover:bg-red-700" title="Hapus">
-                                            <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 7l-.867 12.142A2 2 0 0116.138 21H7.862a2 2 0 01-1.995-1.858L5 7m5 4v6m4-6v6m1-10V4a1 1 0 00-1-1h-4a1 1 0 00-1 1v3M4 7h16"></path>
-                                            </svg>
+                                        <button class="bg-red-600 text-white p-2 rounded-lg hover:bg-red-700 shadow-sm transition" title="Hapus Permanen">
+                                            <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 7l-.867 12.142A2 2 0 0116.138 21H7.862a2 2 0 01-1.995-1.858L5 7m5 4v6m4-6v6m1-10V4a1 1 0 00-1-1h-4a1 1 0 00-1 1v3M4 7h16"></path></svg>
                                         </button>
                                     </form>
 
@@ -77,13 +95,24 @@
                         </tr>
                         @empty
                         <tr>
-                            <td colspan="5" class="px-6 py-8 text-center text-gray-400">Belum ada surat yang dibuat.</td>
+                            <td colspan="5" class="px-6 py-12 text-center">
+                                <div class="flex flex-col items-center justify-center text-gray-400">
+                                    <svg class="w-12 h-12 mb-3" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12h6m-6 4h6m2 5H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z"></path></svg>
+                                    <p class="text-sm font-medium">Belum ada surat perjalanan dinas.</p>
+                                    <a href="{{ route('sppd.create') }}" class="mt-2 text-blue-600 hover:underline text-xs">Buat surat pertama Anda</a>
+                                </div>
+                            </td>
                         </tr>
                         @endforelse
                     </tbody>
                 </table>
             </div>
+            
+            {{-- <div class="px-6 py-4 border-t border-gray-100">
+                {{ $sppds->links() }}
+            </div> --}}
         </div>
     </main>
 </div>
+
 @endsection

@@ -2,50 +2,47 @@
 
 namespace App\Http\Controllers;
 
-use Barryvdh\DomPDF\Facade\Pdf;
+use Illuminate\Http\Request;
 use App\Models\Sppd;
 use App\Models\Pegawai;
+use App\Models\Sekolah;
 use App\Models\Pemda;
-use App\Models\Sekolah; // Untuk ambil kode surat
-use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
+use Barryvdh\DomPDF\Facade\Pdf;
 use Carbon\Carbon;
 
 class SppdController extends Controller
 {
-    // Tampilkan Daftar Surat
-    public function index(Request $request)
+    /**
+     * Menampilkan daftar SPPD
+     */
+    public function index()
     {
         $user = Auth::user();
 
-        // Query hanya menampilkan surat milik sekolah user yang login
-        $query = Sppd::with('pegawai')->where('npsn_sekolah', $user->npsn);
-
-        if ($request->has('search')) {
-            $query->where('nomor_surat', 'like', '%' . $request->search . '%');
-        }
-
-        $sppds = $query->latest()->paginate(10);
+        $sppds = Sppd::with('pegawais')
+            ->where('npsn_sekolah', $user->npsn)
+            ->latest()
+            ->get();
 
         return view('sppd.index', compact('sppds'));
     }
 
-    // Halaman Form Buat Surat
+    /**
+     * Form Buat SPPD Baru
+     */
     public function create()
     {
         $user = Auth::user();
 
-        // 1. Ambil semua pegawai untuk dropdown "Pegawai yang diperintah"
         $pegawais = Pegawai::where('npsn_sekolah', $user->npsn)->get();
 
-        // 2. LOGIKA BARU: Ambil Pegawai khusus Pejabat (Kepala Sekolah)
-        // Mencari pegawai yang nama jabatannya mengandung kata "Kepala"
+        // Filter Pejabat (Cari jabatan yang mengandung kata 'Kepala')
         $pejabats = Pegawai::where('npsn_sekolah', $user->npsn)
             ->whereHas('jabatan', function ($query) {
                 $query->where('nama_jabatan', 'LIKE', '%Kepala%');
             })->get();
 
-        // Jika tidak ada data jabatan "Kepala", fallback ambil semua pegawai agar tidak error
         if ($pejabats->isEmpty()) {
             $pejabats = $pegawais;
         }
@@ -55,64 +52,83 @@ class SppdController extends Controller
         return view('sppd.create', compact('pegawais', 'pejabats', 'sekolah'));
     }
 
-    // Simpan Surat
+    /**
+     * Proses Simpan SPPD Baru
+     */
     public function store(Request $request)
     {
-        // Validasi inputan wajib
+        $user = Auth::user();
+
+        // 1. VALIDASI DATA LENGKAP SESUAI FORM & DATABASE
         $request->validate([
-            'nomor_surat' => 'required',
-            'pegawai_id' => 'required',
-            'maksud_tujuan' => 'required',
+            // Identitas Surat
+            'nomor_surat'       => 'required|string|max:255',
+            'tanggal_surat'     => 'required|date',
+            'tempat_terbit'     => 'required|string|max:255',
+            'pejabat_penerbit'  => 'required|string|max:255',
+
+            // Pegawai (Array)
+            'pegawai_ids'       => 'required|array',
+            'pegawai_ids.*'     => 'exists:pegawais,id',
+
+            // Dasar & Tujuan
+            'dasar_surat'       => 'required|string',
+            'maksud_tujuan'     => 'required|string',
+
+            // Pelaksanaan
+            'asal_keberangkatan' => 'required|string|max:255',
+            'tempat_tujuan'     => 'required|string|max:255',
+            'hari_pelaksanaan'  => 'nullable|string|max:255',
+            'waktu_pelaksanaan' => 'nullable|string|max:255',
             'tanggal_berangkat' => 'required|date',
-            'tanggal_kembali' => 'required|date',
+            'tanggal_kembali'   => 'required|date|after_or_equal:tanggal_berangkat',
+
+            // Lain-lain
+            'jenis_kendaraan'   => 'required|string|max:255',
+            'kode_rekening'     => 'nullable|string|max:255',
+            'instansi_tujuan'   => 'nullable|string|max:255',
+            'keterangan'        => 'nullable|string',
         ]);
 
-        Sppd::create([
-            'npsn_sekolah' => Auth::user()->npsn, // Otomatis
-            'nomor_surat' => $request->nomor_surat,
-            'tanggal_surat' => $request->tanggal_surat,
-            'tempat_terbit' => $request->tempat_terbit,
-            'pejabat_penerbit' => $request->pejabat_penerbit,
+        // 2. Hitung Lama Hari
+        $start = Carbon::parse($request->tanggal_berangkat);
+        $end = Carbon::parse($request->tanggal_kembali);
+        $lama_hari = $end->diffInDays($start) + 1;
 
-            'pegawai_id' => $request->pegawai_id,
+        // 3. Siapkan Data untuk Disimpan
+        $data = $request->except(['pegawai_ids']); // Pisahkan array pegawai dari data utama
 
-            'dasar_surat' => $request->dasar_surat,
-            'maksud_tujuan' => $request->maksud_tujuan,
-            'instansi_tujuan' => $request->instansi_tujuan,
-            'kode_rekening' => $request->kode_rekening,
-            'keterangan' => $request->keterangan,
+        $data['npsn_sekolah'] = $user->npsn;
+        $data['lama_hari'] = $lama_hari;
+        $data['status'] = 'Baru';
 
-            'asal_keberangkatan' => $request->asal_keberangkatan,
-            'tempat_tujuan' => $request->tempat_tujuan,
-            'jenis_kendaraan' => $request->jenis_kendaraan,
+        // PENTING: Mengisi 'pegawai_id' (single) untuk memenuhi syarat database (Not Null)
+        // Kita ambil pegawai pertama dari pilihan sebagai perwakilan di tabel utama
+        $data['pegawai_id'] = $request->pegawai_ids[0];
 
-            'lama_hari' => $request->lama_hari,
-            'tanggal_berangkat' => $request->tanggal_berangkat,
-            'tanggal_kembali' => $request->tanggal_kembali,
-            'hari_pelaksanaan' => $request->hari_pelaksanaan,
-            'waktu_pelaksanaan' => $request->waktu_pelaksanaan,
-        ]);
+        // 4. Simpan ke Database
+        $sppd = Sppd::create($data);
 
-        return redirect()->route('sppd.index')->with('success', 'Surat Perintah berhasil dibuat!');
+        // 5. Simpan Relasi Many-to-Many (Pivot Table)
+        $sppd->pegawais()->attach($request->pegawai_ids);
+
+        return redirect()->route('sppd.index')->with('success', 'Surat Perintah Perjalanan Dinas berhasil dibuat.');
     }
 
-    // Hapus Surat
-    public function destroy($id)
-    {
-        $sppd = Sppd::where('id', $id)->where('npsn_sekolah', Auth::user()->npsn)->firstOrFail();
-        $sppd->delete();
-        return redirect()->back()->with('success', 'Data surat berhasil dihapus.');
-    }
-
-    // Edit Surat (Opsional: Logika mirip create)
+    /**
+     * Form Edit SPPD
+     */
     public function edit($id)
     {
         $user = Auth::user();
-        $sppd = Sppd::where('id', $id)->where('npsn_sekolah', $user->npsn)->firstOrFail();
+
+        $sppd = Sppd::with('pegawais')
+            ->where('id', $id)
+            ->where('npsn_sekolah', $user->npsn)
+            ->firstOrFail();
 
         $pegawais = Pegawai::where('npsn_sekolah', $user->npsn)->get();
 
-        // LOGIKA BARU: Ambil Pejabat untuk Edit
         $pejabats = Pegawai::where('npsn_sekolah', $user->npsn)
             ->whereHas('jabatan', function ($query) {
                 $query->where('nama_jabatan', 'LIKE', '%Kepala%');
@@ -125,20 +141,77 @@ class SppdController extends Controller
         return view('sppd.edit', compact('sppd', 'pegawais', 'pejabats'));
     }
 
-    // Update Surat
+    /**
+     * Proses Update SPPD
+     */
     public function update(Request $request, $id)
     {
-        $sppd = Sppd::where('id', $id)->where('npsn_sekolah', Auth::user()->npsn)->firstOrFail();
-        $sppd->update($request->except(['_token', '_method']));
-        return redirect()->route('sppd.index')->with('success', 'Surat berhasil diperbarui.');
+        $user = Auth::user();
+
+        // 1. VALIDASI ULANG
+        $request->validate([
+            'nomor_surat'       => 'required|string|max:255',
+            'tanggal_surat'     => 'required|date',
+            'tempat_terbit'     => 'required|string|max:255',
+            'pejabat_penerbit'  => 'required|string|max:255',
+            'pegawai_ids'       => 'required|array',
+            'pegawai_ids.*'     => 'exists:pegawais,id',
+            'dasar_surat'       => 'required|string',
+            'maksud_tujuan'     => 'required|string',
+            'asal_keberangkatan' => 'required|string|max:255',
+            'tempat_tujuan'     => 'required|string|max:255',
+            'hari_pelaksanaan'  => 'nullable|string|max:255',
+            'waktu_pelaksanaan' => 'nullable|string|max:255',
+            'tanggal_berangkat' => 'required|date',
+            'tanggal_kembali'   => 'required|date|after_or_equal:tanggal_berangkat',
+            'jenis_kendaraan'   => 'required|string|max:255',
+            'kode_rekening'     => 'nullable|string|max:255',
+            'instansi_tujuan'   => 'nullable|string|max:255',
+            'keterangan'        => 'nullable|string',
+        ]);
+
+        $sppd = Sppd::where('id', $id)->where('npsn_sekolah', $user->npsn)->firstOrFail();
+
+        // Hitung ulang lama hari
+        $start = Carbon::parse($request->tanggal_berangkat);
+        $end = Carbon::parse($request->tanggal_kembali);
+        $lama_hari = $end->diffInDays($start) + 1;
+
+        $data = $request->except(['pegawai_ids', '_token', '_method']);
+        $data['lama_hari'] = $lama_hari;
+
+        // Update perwakilan pegawai_id di tabel utama
+        $data['pegawai_id'] = $request->pegawai_ids[0];
+
+        // 2. Update Data Utama
+        $sppd->update($data);
+
+        // 3. Sinkronisasi Relasi Pegawai
+        $sppd->pegawais()->sync($request->pegawai_ids);
+
+        return redirect()->route('sppd.index')->with('success', 'Data SPPD berhasil diperbarui.');
     }
 
-    // Cetak Surat (Placeholder)
+    /**
+     * Hapus SPPD
+     */
+    public function destroy($id)
+    {
+        $user = Auth::user();
+        $sppd = Sppd::where('id', $id)->where('npsn_sekolah', $user->npsn)->firstOrFail();
+        $sppd->delete();
+
+        return redirect()->route('sppd.index')->with('success', 'Data SPPD berhasil dihapus.');
+    }
+
+    /**
+     * Cetak PDF (Base64 Logo + Multi Pegawai)
+     */
     public function print($id)
     {
         $user = Auth::user();
 
-        $sppd = Sppd::with(['pegawai.jabatan', 'pegawai.golongan'])
+        $sppd = Sppd::with(['pegawais.jabatan', 'pegawais.golongan'])
             ->where('id', $id)
             ->where('npsn_sekolah', $user->npsn)
             ->firstOrFail();
@@ -146,23 +219,18 @@ class SppdController extends Controller
         $sekolah = Sekolah::where('npsn', $user->npsn)->first();
         $pemda = Pemda::first();
 
-        // --- LOGIKA BARU: KONVERSI GAMBAR KE BASE64 (Anti Gagal) ---
+        // Logic Logo Base64 (Hosting Support)
         $logo_base64 = null;
         if ($pemda && $pemda->logo) {
-            // Gunakan storage_path() agar langsung ke file fisik (bypass symlink/public)
             $path = storage_path('app/public/' . $pemda->logo);
-
-            // Cek apakah file fisik ada?
             if (file_exists($path)) {
                 $type = pathinfo($path, PATHINFO_EXTENSION);
                 $data = file_get_contents($path);
-                // Buat string base64
                 $logo_base64 = 'data:image/' . $type . ';base64,' . base64_encode($data);
             }
         }
-        // ----------------------------------------------
 
-        // Logika Pejabat (Sama seperti sebelumnya)
+        // Logic Pejabat Penerbit
         $data_pejabat = Pegawai::with('jabatan')
             ->where('npsn_sekolah', $user->npsn)
             ->where('nama_pegawai', $sppd->pejabat_penerbit)
@@ -171,13 +239,11 @@ class SppdController extends Controller
         $pejabat = $data_pejabat ? ($data_pejabat->jabatan->nama_jabatan ?? 'Kepala Sekolah') : 'Kepala Sekolah';
         $nip_pejabat = $data_pejabat ? $data_pejabat->nip : '-';
 
-        \Carbon\Carbon::setLocale('id');
+        Carbon::setLocale('id');
 
-        // JANGAN LUPA: Kirim variabel $logo_base64 ke view
-        $pdf = \Barryvdh\DomPDF\Facade\Pdf::loadView('sppd.print', compact('sppd', 'sekolah', 'pemda', 'pejabat', 'nip_pejabat', 'logo_base64'));
+        $pdf = Pdf::loadView('sppd.print', compact('sppd', 'sekolah', 'pemda', 'pejabat', 'nip_pejabat', 'logo_base64'));
 
-        // Ukuran F4
-        $customPaper = array(0, 0, 609.4488, 935.433);
+        $customPaper = array(0, 0, 609.4488, 935.433); // F4
         $pdf->setPaper($customPaper, 'portrait');
 
         return $pdf->stream('SPPD_' . str_replace('/', '_', $sppd->nomor_surat) . '.pdf');

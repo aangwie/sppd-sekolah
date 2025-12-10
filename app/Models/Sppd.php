@@ -18,9 +18,14 @@ class Sppd extends Model
     ];
 
     // Relasi ke Pegawai (Untuk ambil Nama & NIP)
-    public function pegawai()
+    // public function pegawai()
+    // {
+    //     return $this->belongsTo(Pegawai::class, 'pegawai_id');
+    // }
+
+    public function pegawais()
     {
-        return $this->belongsTo(Pegawai::class, 'pegawai_id');
+        return $this->belongsToMany(Pegawai::class, 'sppd_pegawai', 'sppd_id', 'pegawai_id');
     }
 
     // Relasi ke Sekolah (Optional, untuk filter)

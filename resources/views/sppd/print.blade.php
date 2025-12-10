@@ -119,6 +119,15 @@
             margin-top: 10px;
         }
 
+        ol.list-pegawai {
+            margin: 0;
+            padding-left: 15px;
+        }
+
+        ol.list-pegawai li {
+            margin-bottom: 5px;
+        }
+
         .nomor-surat {
             text-align: center;
             font-size: 11pt;
@@ -167,7 +176,7 @@
             </table>
         </div>
 
-        <div class="judul-surat">SURAT PERJALANAN DINAS (SPD)</div>
+        <div class="judul-surat">SURAT PERINTAH PERJALANAN DINAS (SPPD)</div>
         <br>
 
         <table class="table-border">
@@ -179,7 +188,13 @@
             <tr>
                 <td align="center">2</td>
                 <td>Nama Pegawai yang melaksanakan perjalanan dinas</td>
-                <td>{{ $sppd->pegawai->nama_pegawai }}</td>
+                <td>
+                    <ol class="list-pegawai">
+                        @foreach($sppd->pegawais as $pgw)
+                        <li>{{ $pgw->nama_pegawai }}</li>
+                        @endforeach
+                    </ol>
+                </td>
             </tr>
             <tr>
                 <td align="center">3</td>
@@ -189,9 +204,15 @@
                     c. Tingkat Biaya Perjalanan Dinas
                 </td>
                 <td>
-                    a. {{ $sppd->pegawai->golongan->nama_golongan ?? '-' }}<br>
-                    b. {{ $sppd->pegawai->jabatan->nama_jabatan ?? '-' }}<br>
-                    c. -
+                    <ol class="list-pegawai">
+                        @foreach($sppd->pegawais as $pgw)
+                        <li>
+                            a. {{ $pgw->golongan->nama_golongan ?? '-' }}<br>
+                            b. {{ $pgw->jabatan->nama_jabatan ?? '-' }}
+                            c. -
+                        </li>
+                        @endforeach
+                    </ol>
                 </td>
             </tr>
             <tr>
@@ -272,7 +293,7 @@
             <div style="clear: both;"></div>
         </div>
     </div>
-    {{-- Surat Baru Bagian SPT --}}
+    {{-- Surat Baru Bagian 2 SPPD --}}
     <div class="container page-break">
         <table class="table-border">
             <tr>
@@ -423,7 +444,7 @@
             <div style="clear: both;"></div>
         </div>
     </div>
-
+        {{-- Buat halaman baru Untuk SPT --}}
     <div class="container page-break">
         <table class="kop-table">
             <tr>
@@ -470,34 +491,27 @@
                 <td width="10px" valign="top">:</td>
                 <td>
                     <table width="100%" cellspacing="0" cellpadding="0">
+                        @foreach($sppd->pegawais as $index => $pgw)
                         <tr>
-                            <td width="120px">Nama</td>
-                            <td>: <strong>{{ $sppd->pegawai->nama_pegawai }}</strong></td>
+                            <td width="20" valign="top">{{ $index + 1 }}.</td>
+                            <td>
+                                Nama: <strong>{{ $pgw->nama_pegawai }}</strong><br>
+                                NIP: {{ $pgw->nip ?? '-' }}<br>
+                                Pangkat/Gol: {{ $pgw->golongan->nama_golongan ?? '-' }}<br>
+                                Jabatan: {{ $pgw->jabatan->nama_jabatan ?? '-' }}<br>
+                                <br>
+                            </td>
                         </tr>
-                        <tr>
-                            <td>NIP</td>
-                            <td>: {{ $sppd->pegawai->nip ?? '-' }}</td>
-                        </tr>
-                        <tr>
-                            <td>Pangkat/Gol</td>
-                            <td>: {{ $sppd->pegawai->golongan->nama_golongan ?? '-' }}</td>
-                        </tr>
-                        <tr>
-                            <td>Jabatan</td>
-                            <td>: {{ $sppd->pegawai->jabatan->nama_jabatan ?? '-' }}</td>
-                        </tr>
+                        @endforeach
                     </table>
                 </td>
-            </tr>
-            <tr>
-                <td colspan="3">&nbsp;</td>
             </tr>
             <tr>
                 <td valign="top">Untuk</td>
                 <td valign="top">:</td>
                 <td>
-                    {{ $sppd->maksud_tujuan }}<br><br><br>
-                    <table width="100%" cellpadding="2">
+                    {{ $sppd->maksud_tujuan }}<br>
+                    <table width="100%">
                         <tr>
                             <td width="100">Hari / Tanggal</td>
                             <td>: {{ $sppd->hari_pelaksanaan ?? '-' }}, {{ \Carbon\Carbon::parse($sppd->tanggal_berangkat)->translatedFormat('d F Y') }}</td>
@@ -591,8 +605,13 @@
                 {{ $sppd->tempat_terbit }}, {{ \Carbon\Carbon::parse($sppd->tanggal_kembali)->translatedFormat('d F Y') }}<br>
                 Yang Melaporkan,
                 <br><br><br><br>
-                <strong class="text-underline">{{ $sppd->pegawai->nama_pegawai }}</strong><br>
-                NIP. {{ $sppd->pegawai->nip ?? '-' }}
+                @foreach($sppd->pegawais as $pgw)
+                <div style="margin-bottom: 20px;">
+                    <br><br>
+                    <strong class="text-underline">{{ $pgw->nama_pegawai }}</strong><br>
+                    NIP. {{ $pgw->nip ?? '-' }}
+                </div>
+                @endforeach
             </div>
             <div style="clear: both;"></div>
         </div>
