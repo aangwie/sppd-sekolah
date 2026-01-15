@@ -89,6 +89,10 @@ Route::middleware('auth')->group(function () {
         // MENU UPDATE APLIKASI
         Route::get('/update-aplikasi', [AppUpdateController::class, 'index'])->name('app.update.index');
         Route::post('/update-aplikasi', [AppUpdateController::class, 'update'])->name('app.update.process');
+        Route::post('/update-aplikasi/save-token', [AppUpdateController::class, 'saveToken'])->name('app.update.saveToken');
+        Route::post('/update-aplikasi/clear-config', [AppUpdateController::class, 'clearConfig'])->name('app.update.clearConfig');
+        Route::post('/update-aplikasi/clear-cache', [AppUpdateController::class, 'clearCache'])->name('app.update.clearCache');
+        Route::post('/update-aplikasi/symlink-storage', [AppUpdateController::class, 'symlinkStorage'])->name('app.update.symlinkStorage');
 
         // PROFIL SUPERADMIN (Ganti Password)
         Route::get('/superadmin/profile', [SuperadminProfileController::class, 'edit'])->name('superadmin.profile');

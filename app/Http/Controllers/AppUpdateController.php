@@ -6,12 +6,136 @@ use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Process;
 use Illuminate\Support\Facades\Artisan;
 use Illuminate\Support\Facades\Log;
+use App\Models\AppSetting;
 
 class AppUpdateController extends Controller
 {
     public function index()
     {
-        return view('admin.update.index');
+        $githubToken = AppSetting::getValue('github_token', '');
+        return view('admin.update.index', compact('githubToken'));
+    }
+
+    /**
+     * Save GitHub Token to database
+     */
+    public function saveToken(Request $request)
+    {
+        $request->validate([
+            'github_token' => ['required', 'string', 'regex:/^github_pat_[a-zA-Z0-9_]+$/']
+        ], [
+            'github_token.regex' => 'Format token harus github_pat_xxxxxxxxxx'
+        ]);
+
+        try {
+            AppSetting::setValue('github_token', $request->github_token);
+            return redirect()->route('app.update.index')->with([
+                'update_status' => 'success',
+                'logs' => ['Token GitHub berhasil disimpan.']
+            ]);
+        } catch (\Exception $e) {
+            Log::error("Gagal menyimpan token: " . $e->getMessage());
+            return redirect()->route('app.update.index')->with([
+                'update_status' => 'error',
+                'logs' => ['Gagal menyimpan token: ' . $e->getMessage()]
+            ]);
+        }
+    }
+
+    /**
+     * Clear configuration cache
+     */
+    public function clearConfig()
+    {
+        try {
+            Artisan::call('config:clear');
+            return redirect()->route('app.update.index')->with([
+                'update_status' => 'success',
+                'logs' => ['Config cache berhasil dihapus.', Artisan::output()]
+            ]);
+        } catch (\Exception $e) {
+            Log::error("Gagal hapus config cache: " . $e->getMessage());
+            return redirect()->route('app.update.index')->with([
+                'update_status' => 'error',
+                'logs' => ['Gagal hapus config cache: ' . $e->getMessage()]
+            ]);
+        }
+    }
+
+    /**
+     * Clear application cache
+     */
+    public function clearCache()
+    {
+        try {
+            Artisan::call('cache:clear');
+            Artisan::call('view:clear');
+            Artisan::call('route:clear');
+            return redirect()->route('app.update.index')->with([
+                'update_status' => 'success',
+                'logs' => ['Cache berhasil dihapus (cache, view, route).']
+            ]);
+        } catch (\Exception $e) {
+            Log::error("Gagal hapus cache: " . $e->getMessage());
+            return redirect()->route('app.update.index')->with([
+                'update_status' => 'error',
+                'logs' => ['Gagal hapus cache: ' . $e->getMessage()]
+            ]);
+        }
+    }
+
+    /**
+     * Create storage symlink
+     * - Localhost: uses default Laravel storage:link
+     * - Shared Hosting: /root/laravel_sppd/storage/app/public -> /root/public_html/storage
+     */
+    public function symlinkStorage()
+    {
+        try {
+            // Detect if running on shared hosting (check if /root/laravel_sppd exists)
+            $laravelPath = '/root/laravel_sppd';
+            $publicPath = '/root/public_html';
+
+            if (is_dir($laravelPath) && is_dir($publicPath)) {
+                // Shared hosting mode
+                $target = $laravelPath . '/storage/app/public';
+                $link = $publicPath . '/storage';
+
+                // Remove existing symlink/directory if exists
+                if (is_link($link)) {
+                    unlink($link);
+                } elseif (is_dir($link)) {
+                    // If it's a real directory, we should not delete it
+                    return redirect()->route('app.update.index')->with([
+                        'update_status' => 'error',
+                        'logs' => ['Folder /root/public_html/storage sudah ada dan bukan symlink. Hapus manual terlebih dahulu.']
+                    ]);
+                }
+
+                // Create symlink
+                if (symlink($target, $link)) {
+                    return redirect()->route('app.update.index')->with([
+                        'update_status' => 'success',
+                        'logs' => ["Symlink berhasil dibuat: $link -> $target"]
+                    ]);
+                } else {
+                    throw new \Exception("Gagal membuat symlink.");
+                }
+            } else {
+                // Localhost mode - use default Laravel command
+                Artisan::call('storage:link');
+                return redirect()->route('app.update.index')->with([
+                    'update_status' => 'success',
+                    'logs' => ['Storage symlink berhasil dibuat (mode localhost).', Artisan::output()]
+                ]);
+            }
+        } catch (\Exception $e) {
+            Log::error("Gagal membuat symlink: " . $e->getMessage());
+            return redirect()->route('app.update.index')->with([
+                'update_status' => 'error',
+                'logs' => ['Gagal membuat symlink: ' . $e->getMessage()]
+            ]);
+        }
     }
 
     public function update(Request $request)
@@ -136,3 +260,4 @@ class AppUpdateController extends Controller
         }
     }
 }
+
