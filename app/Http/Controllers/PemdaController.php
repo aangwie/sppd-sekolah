@@ -10,14 +10,29 @@ class PemdaController extends Controller
 {
     public function index()
     {
-        // Ambil data pertama (karena hanya ada 1 data pemda)
-        $pemda = Pemda::first();
+        // Ambil data pertama, atau buat baru jika tidak ada
+        $pemda = Pemda::firstOrCreate(
+            ['id' => 1],
+            [
+                'nama_pemda' => '',
+                'alamat_pemda' => '',
+                'logo' => null
+            ]
+        );
         return view('admin.pemda.index', compact('pemda'));
     }
 
     public function update(Request $request)
     {
-        $pemda = Pemda::first();
+        // Ambil data pertama, atau buat baru jika tidak ada
+        $pemda = Pemda::firstOrCreate(
+            ['id' => 1],
+            [
+                'nama_pemda' => '',
+                'alamat_pemda' => '',
+                'logo' => null
+            ]
+        );
 
         $request->validate([
             'nama_pemda' => 'required|string|max:255',
