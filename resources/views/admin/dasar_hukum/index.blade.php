@@ -88,7 +88,7 @@
 
                     <div class="space-y-5">
                         <div>
-                            <label class="block text-sm font-bold text-gray-700 mb-2">Dasar Hukum (Otomatis muncul di SPPD)</label>
+                            <label class="block text-sm font-bold text-gray-700 mb-2">Dasar Hukum SPT (Otomatis muncul di SPT & SPPD)</label>
                             <div id="dasar-hukum-container" class="space-y-3">
                                 @php
                                     $dasarHukum = $sekolah->dasar_hukum ?? [];

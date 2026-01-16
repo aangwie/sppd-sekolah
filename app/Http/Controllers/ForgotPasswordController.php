@@ -39,12 +39,16 @@ class ForgotPasswordController extends Controller
             ] // Data yang disimpan/diupdate
         );
 
-        Mail::send('auth.email_reset', ['token' => $token], function ($message) use ($request) {
-            $message->to($request->email);
-            $message->subject('Reset Password Aplikasi SPPD');
-        });
+        try {
+            Mail::send('auth.email_reset', ['token' => $token], function ($message) use ($request) {
+                $message->to($request->email);
+                $message->subject('Reset Password Aplikasi SPPD');
+            });
 
-        return back()->with('success', 'Link reset password telah dikirim ke email Anda!');
+            return back()->with('success', 'Link reset password telah dikirim ke email Anda!');
+        } catch (\Exception $e) {
+            return back()->with('error', 'Gagal mengirim email. Pastikan konfigurasi SMTP benar. Error: ' . $e->getMessage());
+        }
     }
 
     // 3. Tampilkan Form Ganti Password (setelah klik link email)
