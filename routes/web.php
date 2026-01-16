@@ -16,6 +16,7 @@ use App\Http\Controllers\ForgotPasswordController;
 use App\Http\Controllers\DashboardController;
 use App\Http\Controllers\AppUpdateController;
 use App\Http\Controllers\SuperadminProfileController;
+use App\Http\Controllers\DasarHukumController;
 
 
 /*
@@ -63,6 +64,11 @@ Route::middleware('auth')->group(function () {
 
     Route::resource('pegawai', PegawaiController::class);
     Route::post('/logout', [AuthController::class, 'logout'])->name('logout');
+
+    // MENU DASAR HUKUM (Accessible by both admin_sekolah and superadmin)
+    Route::get('/dasar-hukum', [DasarHukumController::class, 'index'])->name('dasar_hukum.index');
+    Route::put('/dasar-hukum', [DasarHukumController::class, 'update'])->name('dasar_hukum.update');
+    Route::post('/dasar-hukum/get-sekolah', [DasarHukumController::class, 'getSekolah'])->name('dasar_hukum.get_sekolah');
 
     // GROUP SUPERADMIN (Sekarang sudah aman karena class IsSuperadmin sudah ada)
     Route::middleware(IsSuperadmin::class)->group(function () {

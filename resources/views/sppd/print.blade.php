@@ -478,7 +478,7 @@
                 <td>
                     <table class="tabel-noborder">
                         @php
-                            $defaultDasar = $pemda->dasar_hukum ?? [];
+                            $defaultDasar = $sekolah->dasar_hukum ?? [];
                         @endphp
 
                         @foreach($defaultDasar as $index => $dasar)
@@ -507,13 +507,30 @@
                     <table width="100%" cellspacing="0" cellpadding="0">
                         @foreach($sppd->pegawais as $index => $pgw)
                             <tr>
-                                <td width="20" valign="top">{{ $index + 1 }}.</td>
-                                <td>
-                                    Nama: <strong>{{ $pgw->nama_pegawai }}</strong><br>
-                                    NIP: {{ $pgw->nip ?? '-' }}<br>
-                                    Pangkat/Gol: {{ $pgw->golongan->nama_golongan ?? '-' }}<br>
-                                    Jabatan: {{ $pgw->jabatan->nama_jabatan ?? '-' }}<br>
-                                    <br>
+                                <td width="10" valign="bottom">{{ $index + 1 }}.</td>
+                                <td >
+                                    <table class="tabel-noborder">
+                                        <tr>
+                                            <td>Nama</td>
+                                            <td>:</td>
+                                            <td><strong>{{ $pgw->nama_pegawai }}</strong></td>
+                                        </tr>
+                                        <tr>
+                                            <td>NIP</td>
+                                            <td>:</td>
+                                            <td>{{ $pgw->nip }}</td>
+                                        </tr>
+                                        <tr>
+                                            <td>Pangkat/Golongan</td>
+                                            <td>:</td>
+                                            <td>{{ $pgw->golongan->nama_golongan }}</td>
+                                        </tr>
+                                        <tr>
+                                            <td>Jabatan</td>
+                                            <td>:</td>
+                                            <td>{{ $pgw->jabatan->nama_jabatan }}</td>
+                                        </tr>
+                                    </table>
                                 </td>
                             </tr>
                         @endforeach

@@ -70,45 +70,6 @@
                                 placeholder="Alamat lengkap untuk Kop Surat...">{{ old('alamat_pemda', $pemda->alamat_pemda) }}</textarea>
                         </div>
 
-                        <div>
-                            <label class="block text-sm font-bold text-gray-700 mb-2">Dasar Hukum (Otomatis muncul di
-                                SPPD)</label>
-                            <div id="dasar-hukum-container" class="space-y-3">
-                                @php
-                                    $dasarHukum = $pemda->dasar_hukum ?? [];
-                                    if (empty($dasarHukum)) {
-                                        $dasarHukum = [''];
-                                    }
-                                @endphp
-
-                                @foreach($dasarHukum as $index => $item)
-                                    <div class="flex gap-2 items-center">
-                                        <span
-                                            class="font-bold text-gray-500 text-sm w-4 text-center">{{ $loop->iteration }}.</span>
-                                        <input type="text" name="dasar_hukum[]" value="{{ $item }}"
-                                            class="w-full border border-gray-300 rounded-lg px-4 py-2 focus:ring-2 focus:ring-slate-500 focus:outline-none transition text-sm"
-                                            placeholder="Isi Dasar Hukum...">
-                                        <button type="button" onclick="removeDasarHukum(this)"
-                                            class="text-red-500 hover:text-red-700 p-1">
-                                            <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
-                                                    d="M19 7l-.867 12.142A2 2 0 0116.138 21H7.862a2 2 0 01-1.995-1.858L5 7m5 4v6m4-6v6m1-10V4a1 1 0 00-1-1h-4a1 1 0 00-1 1v3M4 7h16">
-                                                </path>
-                                            </svg>
-                                        </button>
-                                    </div>
-                                @endforeach
-                            </div>
-                            <button type="button" onclick="addDasarHukum()"
-                                class="mt-3 text-sm text-blue-600 hover:text-blue-800 font-medium flex items-center">
-                                <svg class="w-4 h-4 mr-1" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
-                                        d="M12 4v16m8-8H4"></path>
-                                </svg>
-                                Tambah Baris
-                            </button>
-                        </div>
-
                         <div class="pt-4 flex justify-end">
                             <button type="submit"
                                 class="bg-slate-800 hover:bg-slate-900 text-white font-bold py-3 px-8 rounded-lg shadow-lg hover:shadow-xl transition transform hover:-translate-y-1">
@@ -129,35 +90,6 @@
                 output.src = reader.result;
             }
             reader.readAsDataURL(event.target.files[0]);
-        }
-
-        function addDasarHukum() {
-            const container = document.getElementById('dasar-hukum-container');
-            const count = container.children.length + 1;
-
-            const div = document.createElement('div');
-            div.className = 'flex gap-2 items-center';
-            div.innerHTML = `
-                <span class="font-bold text-gray-500 text-sm w-4 text-center">${count}.</span>
-                <input type="text" name="dasar_hukum[]" value=""
-                    class="w-full border border-gray-300 rounded-lg px-4 py-2 focus:ring-2 focus:ring-slate-500 focus:outline-none transition text-sm"
-                    placeholder="Isi Dasar Hukum...">
-                <button type="button" onclick="removeDasarHukum(this)" class="text-red-500 hover:text-red-700 p-1">
-                    <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 7l-.867 12.142A2 2 0 0116.138 21H7.862a2 2 0 01-1.995-1.858L5 7m5 4v6m4-6v6m1-10V4a1 1 0 00-1-1h-4a1 1 0 00-1 1v3M4 7h16"></path></svg>
-                </button>
-            `;
-            container.appendChild(div);
-        }
-
-        function removeDasarHukum(btn) {
-            const container = document.getElementById('dasar-hukum-container');
-            if (container.children.length > 1) {
-                btn.parentElement.remove();
-                // Re-numbering
-                Array.from(container.children).forEach((child, index) => {
-                    child.querySelector('span').innerText = (index + 1) + '.';
-                });
-            }
         }
     </script>
 

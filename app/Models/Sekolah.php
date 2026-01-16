@@ -15,5 +15,10 @@ class Sekolah extends Model
         'email_sekolah',
         'kode_surat',   // Baru
         'kode_lembaga', // Baru
+        'dasar_hukum',  // Dasar hukum sekolah
+    ];
+
+    protected $casts = [
+        'dasar_hukum' => 'array',
     ];
 }

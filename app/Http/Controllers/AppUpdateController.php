@@ -161,9 +161,43 @@ class AppUpdateController extends Controller
             // 2>&1 berguna menangkap error output
             // 2. Jalankan Git Force Update (Fetch + Reset Hard)
             // Strategi: Ambil info terbaru, lalu paksa file lokal sama dengan remote
+            
+            // Ambil GitHub Token dari database untuk autentikasi
+            $githubToken = AppSetting::getValue('github_token', '');
+            
+            if (empty($githubToken)) {
+                throw new \Exception("Token GitHub belum diatur. Silakan simpan token terlebih dahulu.");
+            }
+            
+            // Dapatkan URL remote origin
+            $getRemoteCmd = 'cd ' . base_path() . ' && git remote get-url origin 2>&1';
+            $remoteUrl = trim(shell_exec($getRemoteCmd));
+            
+            // Ubah URL remote untuk menggunakan token
+            // Format: https://TOKEN@github.com/user/repo.git
+            if (strpos($remoteUrl, 'https://') === 0) {
+                // Hapus https:// dan tambahkan token
+                $urlWithoutProtocol = str_replace('https://', '', $remoteUrl);
+                // Hapus token lama jika ada (format: token@...)
+                $urlWithoutProtocol = preg_replace('/^[^@]+@/', '', $urlWithoutProtocol);
+                $authenticatedUrl = 'https://' . $githubToken . '@' . $urlWithoutProtocol;
+            } else {
+                // Jika SSH atau format lain, gunakan URL asli
+                $authenticatedUrl = $remoteUrl;
+            }
+            
+            // Set remote URL dengan token
+            $setRemoteCmd = 'cd ' . base_path() . ' && git remote set-url origin "' . $authenticatedUrl . '" 2>&1';
+            shell_exec($setRemoteCmd);
+            
+            // Lakukan fetch dan reset
             $command = 'cd ' . base_path() . ' && git fetch origin main && git reset --hard origin/main 2>&1';
 
             $gitOutput = shell_exec($command);
+            
+            // Kembalikan URL remote ke format tanpa token (untuk keamanan)
+            $setRemoteCmd = 'cd ' . base_path() . ' && git remote set-url origin "' . $remoteUrl . '" 2>&1';
+            shell_exec($setRemoteCmd);
 
             // Cek output untuk memastikan sukses
             if (strpos($gitOutput, 'HEAD is now at') !== false || strpos($gitOutput, 'Fetching') !== false) {
