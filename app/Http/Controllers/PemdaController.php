@@ -16,9 +16,16 @@ class PemdaController extends Controller
             [
                 'nama_pemda' => '',
                 'alamat_pemda' => '',
-                'logo' => null
+                'logo' => null,
+                'dasar_hukum' => [],
             ]
         );
+
+        // Ensure dasar_hukum is array (if from old data or null)
+        if (is_null($pemda->dasar_hukum)) {
+            $pemda->dasar_hukum = [];
+        }
+
         return view('admin.pemda.index', compact('pemda'));
     }
 
@@ -38,11 +45,21 @@ class PemdaController extends Controller
             'nama_pemda' => 'required|string|max:255',
             'alamat_pemda' => 'required|string',
             'logo' => 'nullable|image|mimes:jpeg,png,jpg|max:2048', // Max 2MB
+            'dasar_hukum' => 'nullable|array',
+            'dasar_hukum.*' => 'nullable|string',
         ]);
+
+        // Filter null/empty values from dasar_hukum array
+        $dasar_hukum = $request->dasar_hukum ? array_filter($request->dasar_hukum, function ($value) {
+            return !is_null($value) && $value !== '';
+        }) : [];
+        // Re-index array
+        $dasar_hukum = array_values($dasar_hukum);
 
         $data = [
             'nama_pemda' => $request->nama_pemda,
             'alamat_pemda' => $request->alamat_pemda,
+            'dasar_hukum' => $dasar_hukum,
         ];
 
         // Logika Upload Logo

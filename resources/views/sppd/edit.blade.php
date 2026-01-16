@@ -5,197 +5,211 @@
 
 @section('content')
 
-<link href="https://cdn.jsdelivr.net/npm/select2@4.1.0-rc.0/dist/css/select2.min.css" rel="stylesheet" />
-<style>
-    .select2-container .select2-selection--multiple {
-        min-height: 45px !important;
-        border: 1px solid #d1d5db !important;
-        border-radius: 0.75rem !important;
-        padding: 5px !important;
-    }
+    <link href="https://cdn.jsdelivr.net/npm/select2@4.1.0-rc.0/dist/css/select2.min.css" rel="stylesheet" />
+    <style>
+        .select2-container .select2-selection--multiple {
+            min-height: 45px !important;
+            border: 1px solid #d1d5db !important;
+            border-radius: 0.75rem !important;
+            padding: 5px !important;
+        }
 
-    .select2-container--default .select2-selection--multiple .select2-selection__choice {
-        background-color: #fff7ed !important;
-        /* Orange-50 */
-        border: 1px solid #fed7aa !important;
-        /* Orange-200 */
-        color: #9a3412 !important;
-        /* Orange-800 */
-        border-radius: 0.375rem !important;
-        padding: 2px 8px;
-    }
+        .select2-container--default .select2-selection--multiple .select2-selection__choice {
+            background-color: #fff7ed !important;
+            /* Orange-50 */
+            border: 1px solid #fed7aa !important;
+            /* Orange-200 */
+            color: #9a3412 !important;
+            /* Orange-800 */
+            border-radius: 0.375rem !important;
+            padding: 2px 8px;
+        }
 
-    .select2-container--default.select2-container--focus .select2-selection--multiple {
-        border-color: #f97316 !important;
-        box-shadow: 0 0 0 2px rgba(249, 115, 22, 0.2);
-    }
-</style>
+        .select2-container--default.select2-container--focus .select2-selection--multiple {
+            border-color: #f97316 !important;
+            box-shadow: 0 0 0 2px rgba(249, 115, 22, 0.2);
+        }
+    </style>
 
-<div class="max-w-5xl mx-auto bg-white rounded-2xl shadow-lg border border-gray-100 overflow-hidden">
+    <div class="max-w-5xl mx-auto bg-white rounded-2xl shadow-lg border border-gray-100 overflow-hidden">
 
-    <div class="px-8 py-6 border-b border-gray-100 bg-orange-50 flex justify-between items-center">
-        <h2 class="text-lg font-bold text-orange-800">Edit Data SPPD Lengkap</h2>
-        <a href="{{ route('sppd.index') }}" class="text-sm text-gray-500 hover:text-orange-600 transition">
-            &larr; Batal
-        </a>
+        <div class="px-8 py-6 border-b border-gray-100 bg-orange-50 flex justify-between items-center">
+            <h2 class="text-lg font-bold text-orange-800">Edit Data SPPD Lengkap</h2>
+            <a href="{{ route('sppd.index', isset($sekolahContext) ? ['npsn' => $sekolahContext->npsn] : []) }}"
+                class="text-sm text-gray-500 hover:text-orange-600 transition">
+                &larr; Batal
+            </a>
+        </div>
+
+        <form action="{{ route('sppd.update', $sppd->id) }}" method="POST" class="p-8 space-y-8">
+            @csrf
+            @method('PUT')
+
+            <div>
+                <h3 class="text-orange-600 font-bold border-b border-orange-100 pb-2 mb-4">I. Identitas Surat</h3>
+                <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
+                    <div>
+                        <label class="block text-sm font-bold text-gray-700 mb-2">Nomor Surat</label>
+                        <input type="text" name="nomor_surat" value="{{ old('nomor_surat', $sppd->nomor_surat) }}" required
+                            class="w-full border-gray-300 rounded-xl px-4 py-3 border focus:ring-2 focus:ring-orange-500 outline-none">
+                    </div>
+                    <div>
+                        <label class="block text-sm font-bold text-gray-700 mb-2">Tanggal Surat</label>
+                        <input type="date" name="tanggal_surat" value="{{ old('tanggal_surat', $sppd->tanggal_surat) }}"
+                            required
+                            class="w-full border-gray-300 rounded-xl px-4 py-3 border focus:ring-2 focus:ring-orange-500 outline-none">
+                    </div>
+                    <div>
+                        <label class="block text-sm font-bold text-gray-700 mb-2">Tempat Terbit</label>
+                        <input type="text" name="tempat_terbit" value="{{ old('tempat_terbit', $sppd->tempat_terbit) }}"
+                            required
+                            class="w-full border-gray-300 rounded-xl px-4 py-3 border focus:ring-2 focus:ring-orange-500 outline-none">
+                    </div>
+                    <div>
+                        <label class="block text-sm font-bold text-gray-700 mb-2">Pejabat Penandatangan</label>
+                        <select name="pejabat_penerbit" required
+                            class="w-full border-gray-300 rounded-xl px-4 py-3 border focus:ring-2 focus:ring-orange-500 outline-none bg-white">
+                            @foreach($pejabats as $pejabat)
+                                <option value="{{ $pejabat->nama_pegawai }}" {{ $sppd->pejabat_penerbit == $pejabat->nama_pegawai ? 'selected' : '' }}>
+                                    {{ $pejabat->nama_pegawai }} ({{ $pejabat->jabatan->nama_jabatan ?? '-' }})
+                                </option>
+                            @endforeach
+                            @if($pejabats->where('nama_pegawai', $sppd->pejabat_penerbit)->isEmpty())
+                                <option value="{{ $sppd->pejabat_penerbit }}" selected>{{ $sppd->pejabat_penerbit }}</option>
+                            @endif
+                        </select>
+                    </div>
+                </div>
+            </div>
+
+            <div>
+                <h3 class="text-orange-600 font-bold border-b border-orange-100 pb-2 mb-4">II. Pegawai Yang Diperintah</h3>
+                <div>
+                    <label class="block text-sm font-bold text-gray-700 mb-2">Pilih Pegawai (Bisa Lebih dari Satu)</label>
+                    <select name="pegawai_ids[]" class="select2-pegawai w-full" multiple="multiple" required>
+                        @foreach($pegawais as $pegawai)
+                            <option value="{{ $pegawai->id }}" {{ in_array($pegawai->id, $sppd->pegawais->pluck('id')->toArray()) ? 'selected' : '' }}>
+                                {{ $pegawai->nama_pegawai }} (NIP: {{ $pegawai->nip }})
+                            </option>
+                        @endforeach
+                    </select>
+                </div>
+            </div>
+
+            <div>
+                <h3 class="text-orange-600 font-bold border-b border-orange-100 pb-2 mb-4">III. Dasar & Tujuan</h3>
+                <div class="grid grid-cols-1 gap-6">
+                    <div>
+                        <label class="block text-sm font-bold text-gray-700 mb-2">Dasar Surat</label>
+                        <textarea name="dasar_surat" rows="2" required
+                            class="w-full border-gray-300 rounded-xl px-4 py-3 border focus:ring-2 focus:ring-orange-500 outline-none">{{ old('dasar_surat', $sppd->dasar_surat) }}</textarea>
+                    </div>
+                    <div>
+                        <label class="block text-sm font-bold text-gray-700 mb-2">Maksud / Tujuan Perjalanan</label>
+                        <textarea name="maksud_tujuan" rows="2" required
+                            class="w-full border-gray-300 rounded-xl px-4 py-3 border focus:ring-2 focus:ring-orange-500 outline-none">{{ old('maksud_tujuan', $sppd->maksud_tujuan) }}</textarea>
+                    </div>
+                </div>
+            </div>
+
+            <div>
+                <h3 class="text-orange-600 font-bold border-b border-orange-100 pb-2 mb-4">IV. Detail Pelaksanaan</h3>
+                <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
+                    <div>
+                        <label class="block text-sm font-bold text-gray-700 mb-2">Asal Keberangkatan</label>
+                        <input type="text" name="asal_keberangkatan"
+                            value="{{ old('asal_keberangkatan', $sppd->asal_keberangkatan) }}" required
+                            class="w-full border-gray-300 rounded-xl px-4 py-3 border focus:ring-2 focus:ring-orange-500 outline-none">
+                    </div>
+                    <div>
+                        <label class="block text-sm font-bold text-gray-700 mb-2">Tempat Tujuan (Kota/Lokasi)</label>
+                        <input type="text" name="tempat_tujuan" value="{{ old('tempat_tujuan', $sppd->tempat_tujuan) }}"
+                            required
+                            class="w-full border-gray-300 rounded-xl px-4 py-3 border focus:ring-2 focus:ring-orange-500 outline-none">
+                    </div>
+
+                    <div>
+                        <label class="block text-sm font-bold text-gray-700 mb-2">Hari Pelaksanaan</label>
+                        <input type="text" name="hari_pelaksanaan"
+                            value="{{ old('hari_pelaksanaan', $sppd->hari_pelaksanaan) }}" placeholder="Contoh: Senin"
+                            required
+                            class="w-full border-gray-300 rounded-xl px-4 py-3 border focus:ring-2 focus:ring-orange-500 outline-none">
+                    </div>
+                    <div>
+                        <label class="block text-sm font-bold text-gray-700 mb-2">Waktu Pelaksanaan</label>
+                        <input type="text" name="waktu_pelaksanaan"
+                            value="{{ old('waktu_pelaksanaan', $sppd->waktu_pelaksanaan) }}"
+                            placeholder="Contoh: 08.00 - Selesai" required
+                            class="w-full border-gray-300 rounded-xl px-4 py-3 border focus:ring-2 focus:ring-orange-500 outline-none">
+                    </div>
+
+                    <div>
+                        <label class="block text-sm font-bold text-orange-800 mb-2">Tanggal Berangkat</label>
+                        <input type="date" name="tanggal_berangkat" value="{{ $sppd->tanggal_berangkat }}" required
+                            class="w-full border-orange-200 bg-orange-50 rounded-xl px-4 py-3 border focus:ring-2 focus:ring-orange-500 outline-none text-gray-700">
+                    </div>
+                    <div>
+                        <label class="block text-sm font-bold text-orange-800 mb-2">Tanggal Kembali</label>
+                        <input type="date" name="tanggal_kembali" value="{{ $sppd->tanggal_kembali }}" required
+                            class="w-full border-orange-200 bg-orange-50 rounded-xl px-4 py-3 border focus:ring-2 focus:ring-orange-500 outline-none text-gray-700">
+                    </div>
+                </div>
+            </div>
+
+            <div>
+                <h3 class="text-orange-600 font-bold border-b border-orange-100 pb-2 mb-4">V. Transportasi & Anggaran</h3>
+                <div class="grid grid-cols-1 md:grid-cols-3 gap-6">
+                    <div>
+                        <label class="block text-sm font-bold text-gray-700 mb-2">Jenis Kendaraan</label>
+                        <select name="jenis_kendaraan" required
+                            class="w-full border-gray-300 rounded-xl px-4 py-3 border focus:ring-2 focus:ring-orange-500 outline-none bg-white">
+                            <option value="{{ $sppd->jenis_kendaraan }}" selected disabled>{{ $sppd->jenis_kendaraan }}
+                            </option>
+                            <option value="Kendaraan Dinas">Kendaraan Dinas</option>
+                            <option value="Kendaraan Umum">Kendaraan Umum</option>
+                            <option value="Kendaraan Pribadi">Kendaraan Pribadi</option>
+                        </select>
+                    </div>
+                    <div>
+                        <label class="block text-sm font-bold text-gray-700 mb-2">Kode Rekening</label>
+                        <input type="text" name="kode_rekening" value="{{ old('kode_rekening', $sppd->kode_rekening) }}"
+                            class="w-full border-gray-300 rounded-xl px-4 py-3 border focus:ring-2 focus:ring-orange-500 outline-none">
+                    </div>
+                    <div>
+                        <label class="block text-sm font-bold text-gray-700 mb-2">Kode Instansi</label>
+                        <input type="text" name="instansi_tujuan"
+                            value="{{ old('instansi_tujuan', $sppd->instansi_tujuan) }}"
+                            class="w-full border-gray-300 rounded-xl px-4 py-3 border focus:ring-2 focus:ring-orange-500 outline-none">
+                    </div>
+                </div>
+                <div class="mt-4">
+                    <label class="block text-sm font-bold text-gray-700 mb-2">Keterangan Tambahan</label>
+                    <textarea name="keterangan" rows="2"
+                        class="w-full border-gray-300 rounded-xl px-4 py-3 border focus:ring-2 focus:ring-orange-500 outline-none">{{ old('keterangan', $sppd->keterangan) }}</textarea>
+                </div>
+            </div>
+
+            <div class="pt-6 border-t border-gray-100 flex justify-end gap-3">
+                <a href="{{ route('sppd.index', isset($sekolahContext) ? ['npsn' => $sekolahContext->npsn] : []) }}"
+                    class="px-6 py-3 bg-gray-200 text-gray-700 font-bold rounded-xl hover:bg-gray-300 transition">Batal</a>
+                <button type="submit"
+                    class="px-8 py-3 bg-orange-600 text-white font-bold rounded-xl shadow-lg hover:bg-orange-700 transition transform hover:-translate-y-1">
+                    Simpan Perubahan
+                </button>
+            </div>
+        </form>
     </div>
 
-    <form action="{{ route('sppd.update', $sppd->id) }}" method="POST" class="p-8 space-y-8">
-        @csrf
-        @method('PUT')
-
-        <div>
-            <h3 class="text-orange-600 font-bold border-b border-orange-100 pb-2 mb-4">I. Identitas Surat</h3>
-            <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
-                <div>
-                    <label class="block text-sm font-bold text-gray-700 mb-2">Nomor Surat</label>
-                    <input type="text" name="nomor_surat" value="{{ old('nomor_surat', $sppd->nomor_surat) }}" required
-                        class="w-full border-gray-300 rounded-xl px-4 py-3 border focus:ring-2 focus:ring-orange-500 outline-none">
-                </div>
-                <div>
-                    <label class="block text-sm font-bold text-gray-700 mb-2">Tanggal Surat</label>
-                    <input type="date" name="tanggal_surat" value="{{ old('tanggal_surat', $sppd->tanggal_surat) }}" required
-                        class="w-full border-gray-300 rounded-xl px-4 py-3 border focus:ring-2 focus:ring-orange-500 outline-none">
-                </div>
-                <div>
-                    <label class="block text-sm font-bold text-gray-700 mb-2">Tempat Terbit</label>
-                    <input type="text" name="tempat_terbit" value="{{ old('tempat_terbit', $sppd->tempat_terbit) }}" required
-                        class="w-full border-gray-300 rounded-xl px-4 py-3 border focus:ring-2 focus:ring-orange-500 outline-none">
-                </div>
-                <div>
-                    <label class="block text-sm font-bold text-gray-700 mb-2">Pejabat Penandatangan</label>
-                    <select name="pejabat_penerbit" required class="w-full border-gray-300 rounded-xl px-4 py-3 border focus:ring-2 focus:ring-orange-500 outline-none bg-white">
-                        @foreach($pejabats as $pejabat)
-                        <option value="{{ $pejabat->nama_pegawai }}" {{ $sppd->pejabat_penerbit == $pejabat->nama_pegawai ? 'selected' : '' }}>
-                            {{ $pejabat->nama_pegawai }} ({{ $pejabat->jabatan->nama_jabatan ?? '-' }})
-                        </option>
-                        @endforeach
-                        @if($pejabats->where('nama_pegawai', $sppd->pejabat_penerbit)->isEmpty())
-                        <option value="{{ $sppd->pejabat_penerbit }}" selected>{{ $sppd->pejabat_penerbit }}</option>
-                        @endif
-                    </select>
-                </div>
-            </div>
-        </div>
-
-        <div>
-            <h3 class="text-orange-600 font-bold border-b border-orange-100 pb-2 mb-4">II. Pegawai Yang Diperintah</h3>
-            <div>
-                <label class="block text-sm font-bold text-gray-700 mb-2">Pilih Pegawai (Bisa Lebih dari Satu)</label>
-                <select name="pegawai_ids[]" class="select2-pegawai w-full" multiple="multiple" required>
-                    @foreach($pegawais as $pegawai)
-                    <option value="{{ $pegawai->id }}"
-                        {{ in_array($pegawai->id, $sppd->pegawais->pluck('id')->toArray()) ? 'selected' : '' }}>
-                        {{ $pegawai->nama_pegawai }} (NIP: {{ $pegawai->nip }})
-                    </option>
-                    @endforeach
-                </select>
-            </div>
-        </div>
-
-        <div>
-            <h3 class="text-orange-600 font-bold border-b border-orange-100 pb-2 mb-4">III. Dasar & Tujuan</h3>
-            <div class="grid grid-cols-1 gap-6">
-                <div>
-                    <label class="block text-sm font-bold text-gray-700 mb-2">Dasar Surat</label>
-                    <textarea name="dasar_surat" rows="2" required
-                        class="w-full border-gray-300 rounded-xl px-4 py-3 border focus:ring-2 focus:ring-orange-500 outline-none">{{ old('dasar_surat', $sppd->dasar_surat) }}</textarea>
-                </div>
-                <div>
-                    <label class="block text-sm font-bold text-gray-700 mb-2">Maksud / Tujuan Perjalanan</label>
-                    <textarea name="maksud_tujuan" rows="2" required
-                        class="w-full border-gray-300 rounded-xl px-4 py-3 border focus:ring-2 focus:ring-orange-500 outline-none">{{ old('maksud_tujuan', $sppd->maksud_tujuan) }}</textarea>
-                </div>
-            </div>
-        </div>
-
-        <div>
-            <h3 class="text-orange-600 font-bold border-b border-orange-100 pb-2 mb-4">IV. Detail Pelaksanaan</h3>
-            <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
-                <div>
-                    <label class="block text-sm font-bold text-gray-700 mb-2">Asal Keberangkatan</label>
-                    <input type="text" name="asal_keberangkatan" value="{{ old('asal_keberangkatan', $sppd->asal_keberangkatan) }}" required
-                        class="w-full border-gray-300 rounded-xl px-4 py-3 border focus:ring-2 focus:ring-orange-500 outline-none">
-                </div>
-                <div>
-                    <label class="block text-sm font-bold text-gray-700 mb-2">Tempat Tujuan (Kota/Lokasi)</label>
-                    <input type="text" name="tempat_tujuan" value="{{ old('tempat_tujuan', $sppd->tempat_tujuan) }}" required
-                        class="w-full border-gray-300 rounded-xl px-4 py-3 border focus:ring-2 focus:ring-orange-500 outline-none">
-                </div>
-
-                <div>
-                    <label class="block text-sm font-bold text-gray-700 mb-2">Hari Pelaksanaan</label>
-                    <input type="text" name="hari_pelaksanaan" value="{{ old('hari_pelaksanaan', $sppd->hari_pelaksanaan) }}" placeholder="Contoh: Senin" required
-                        class="w-full border-gray-300 rounded-xl px-4 py-3 border focus:ring-2 focus:ring-orange-500 outline-none">
-                </div>
-                <div>
-                    <label class="block text-sm font-bold text-gray-700 mb-2">Waktu Pelaksanaan</label>
-                    <input type="text" name="waktu_pelaksanaan" value="{{ old('waktu_pelaksanaan', $sppd->waktu_pelaksanaan) }}" placeholder="Contoh: 08.00 - Selesai" required
-                        class="w-full border-gray-300 rounded-xl px-4 py-3 border focus:ring-2 focus:ring-orange-500 outline-none">
-                </div>
-
-                <div>
-                    <label class="block text-sm font-bold text-orange-800 mb-2">Tanggal Berangkat</label>
-                    <input type="date" name="tanggal_berangkat" value="{{ $sppd->tanggal_berangkat }}" required
-                        class="w-full border-orange-200 bg-orange-50 rounded-xl px-4 py-3 border focus:ring-2 focus:ring-orange-500 outline-none text-gray-700">
-                </div>
-                <div>
-                    <label class="block text-sm font-bold text-orange-800 mb-2">Tanggal Kembali</label>
-                    <input type="date" name="tanggal_kembali" value="{{ $sppd->tanggal_kembali }}" required
-                        class="w-full border-orange-200 bg-orange-50 rounded-xl px-4 py-3 border focus:ring-2 focus:ring-orange-500 outline-none text-gray-700">
-                </div>
-            </div>
-        </div>
-
-        <div>
-            <h3 class="text-orange-600 font-bold border-b border-orange-100 pb-2 mb-4">V. Transportasi & Anggaran</h3>
-            <div class="grid grid-cols-1 md:grid-cols-3 gap-6">
-                <div>
-                    <label class="block text-sm font-bold text-gray-700 mb-2">Jenis Kendaraan</label>
-                    <select name="jenis_kendaraan" required class="w-full border-gray-300 rounded-xl px-4 py-3 border focus:ring-2 focus:ring-orange-500 outline-none bg-white">
-                        <option value="{{ $sppd->jenis_kendaraan }}" selected disabled>{{ $sppd->jenis_kendaraan }}</option>
-                        <option value="Kendaraan Dinas">Kendaraan Dinas</option>
-                        <option value="Kendaraan Umum">Kendaraan Umum</option>
-                        <option value="Kendaraan Pribadi">Kendaraan Pribadi</option>
-                    </select>
-                </div>
-                <div>
-                    <label class="block text-sm font-bold text-gray-700 mb-2">Kode Rekening</label>
-                    <input type="text" name="kode_rekening" value="{{ old('kode_rekening', $sppd->kode_rekening) }}"
-                        class="w-full border-gray-300 rounded-xl px-4 py-3 border focus:ring-2 focus:ring-orange-500 outline-none">
-                </div>
-                <div>
-                    <label class="block text-sm font-bold text-gray-700 mb-2">Kode Instansi</label>
-                    <input type="text" name="instansi_tujuan" value="{{ old('instansi_tujuan', $sppd->instansi_tujuan) }}"
-                        class="w-full border-gray-300 rounded-xl px-4 py-3 border focus:ring-2 focus:ring-orange-500 outline-none">
-                </div>
-            </div>
-            <div class="mt-4">
-                <label class="block text-sm font-bold text-gray-700 mb-2">Keterangan Tambahan</label>
-                <textarea name="keterangan" rows="2"
-                    class="w-full border-gray-300 rounded-xl px-4 py-3 border focus:ring-2 focus:ring-orange-500 outline-none">{{ old('keterangan', $sppd->keterangan) }}</textarea>
-            </div>
-        </div>
-
-        <div class="pt-6 border-t border-gray-100 flex justify-end gap-3">
-            <a href="{{ route('sppd.index') }}" class="px-6 py-3 bg-gray-200 text-gray-700 font-bold rounded-xl hover:bg-gray-300 transition">Batal</a>
-            <button type="submit" class="px-8 py-3 bg-orange-600 text-white font-bold rounded-xl shadow-lg hover:bg-orange-700 transition transform hover:-translate-y-1">
-                Simpan Perubahan
-            </button>
-        </div>
-    </form>
-</div>
-
-<script src="https://code.jquery.com/jquery-3.6.0.min.js"></script>
-<script src="https://cdn.jsdelivr.net/npm/select2@4.1.0-rc.0/dist/js/select2.min.js"></script>
-<script>
-    $(document).ready(function() {
-        $('.select2-pegawai').select2({
-            placeholder: "Cari dan Pilih Pegawai...",
-            allowClear: true,
-            width: '100%'
+    <script src="https://code.jquery.com/jquery-3.6.0.min.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/select2@4.1.0-rc.0/dist/js/select2.min.js"></script>
+    <script>
+        $(document).ready(function () {
+            $('.select2-pegawai').select2({
+                placeholder: "Cari dan Pilih Pegawai...",
+                allowClear: true,
+                width: '100%'
+            });
         });
-    });
-</script>
+    </script>
 
 @endsection

@@ -16,29 +16,51 @@ class SppdController extends Controller
     /**
      * Menampilkan daftar SPPD
      */
-    public function index()
+    public function index(Request $request)
     {
         $user = Auth::user();
+        $npsn = $user->npsn;
+        $sekolahContext = null;
+
+        if ($user->role === 'superadmin') {
+            if ($request->has('npsn')) {
+                $npsn = $request->npsn;
+                $sekolahContext = Sekolah::where('npsn', $npsn)->firstOrFail();
+            } else {
+                return redirect()->route('sekolah.index')->with('error', 'Silakan pilih sekolah terlebih dahulu untuk mengelola SPPD.');
+            }
+        }
 
         $sppds = Sppd::with('pegawais')
-            ->where('npsn_sekolah', $user->npsn)
+            ->where('npsn_sekolah', $npsn)
             ->latest()
             ->get();
 
-        return view('sppd.index', compact('sppds'));
+        return view('sppd.index', compact('sppds', 'sekolahContext'));
     }
 
     /**
      * Form Buat SPPD Baru
      */
-    public function create()
+    public function create(Request $request)
     {
         $user = Auth::user();
+        $npsn = $user->npsn;
+        $sekolahContext = null;
 
-        $pegawais = Pegawai::where('npsn_sekolah', $user->npsn)->get();
+        if ($user->role === 'superadmin') {
+            if ($request->has('npsn')) {
+                $npsn = $request->npsn;
+                $sekolahContext = Sekolah::where('npsn', $npsn)->firstOrFail();
+            } else {
+                return redirect()->route('sekolah.index');
+            }
+        }
+
+        $pegawais = Pegawai::where('npsn_sekolah', $npsn)->get();
 
         // Filter Pejabat (Cari jabatan yang mengandung kata 'Kepala')
-        $pejabats = Pegawai::where('npsn_sekolah', $user->npsn)
+        $pejabats = Pegawai::where('npsn_sekolah', $npsn)
             ->whereHas('jabatan', function ($query) {
                 $query->where('nama_jabatan', 'LIKE', '%Kepala%');
             })->get();
@@ -47,9 +69,9 @@ class SppdController extends Controller
             $pejabats = $pegawais;
         }
 
-        $sekolah = Sekolah::where('npsn', $user->npsn)->first();
+        $sekolah = Sekolah::where('npsn', $npsn)->first();
 
-        return view('sppd.create', compact('pegawais', 'pejabats', 'sekolah'));
+        return view('sppd.create', compact('pegawais', 'pejabats', 'sekolah', 'sekolahContext'));
     }
 
     /**
@@ -62,32 +84,32 @@ class SppdController extends Controller
         // 1. VALIDASI DATA LENGKAP SESUAI FORM & DATABASE
         $request->validate([
             // Identitas Surat
-            'nomor_surat'       => 'required|string|max:255',
-            'tanggal_surat'     => 'required|date',
-            'tempat_terbit'     => 'required|string|max:255',
-            'pejabat_penerbit'  => 'required|string|max:255',
+            'nomor_surat' => 'required|string|max:255',
+            'tanggal_surat' => 'required|date',
+            'tempat_terbit' => 'required|string|max:255',
+            'pejabat_penerbit' => 'required|string|max:255',
 
             // Pegawai (Array)
-            'pegawai_ids'       => 'required|array',
-            'pegawai_ids.*'     => 'exists:pegawais,id',
+            'pegawai_ids' => 'required|array',
+            'pegawai_ids.*' => 'exists:pegawais,id',
 
             // Dasar & Tujuan
-            'dasar_surat'       => 'required|string',
-            'maksud_tujuan'     => 'required|string',
+            'dasar_surat' => 'required|string',
+            'maksud_tujuan' => 'required|string',
 
             // Pelaksanaan
             'asal_keberangkatan' => 'required|string|max:255',
-            'tempat_tujuan'     => 'required|string|max:255',
-            'hari_pelaksanaan'  => 'nullable|string|max:255',
+            'tempat_tujuan' => 'required|string|max:255',
+            'hari_pelaksanaan' => 'nullable|string|max:255',
             'waktu_pelaksanaan' => 'nullable|string|max:255',
             'tanggal_berangkat' => 'required|date',
-            'tanggal_kembali'   => 'required|date|after_or_equal:tanggal_berangkat',
+            'tanggal_kembali' => 'required|date|after_or_equal:tanggal_berangkat',
 
             // Lain-lain
-            'jenis_kendaraan'   => 'required|string|max:255',
-            'kode_rekening'     => 'nullable|string|max:255',
-            'instansi_tujuan'   => 'nullable|string|max:255',
-            'keterangan'        => 'nullable|string',
+            'jenis_kendaraan' => 'required|string|max:255',
+            'kode_rekening' => 'nullable|string|max:255',
+            'instansi_tujuan' => 'nullable|string|max:255',
+            'keterangan' => 'nullable|string',
         ]);
 
         // 2. Hitung Lama Hari
@@ -98,7 +120,13 @@ class SppdController extends Controller
         // 3. Siapkan Data untuk Disimpan
         $data = $request->except(['pegawai_ids']); // Pisahkan array pegawai dari data utama
 
-        $data['npsn_sekolah'] = $user->npsn;
+        // Handle NPSN for Superadmin
+        if ($user->role === 'superadmin' && $request->has('npsn_sekolah')) {
+            $data['npsn_sekolah'] = $request->npsn_sekolah;
+        } else {
+            $data['npsn_sekolah'] = $user->npsn;
+        }
+
         $data['lama_hari'] = $lama_hari;
         $data['status'] = 'Baru';
 
@@ -112,6 +140,11 @@ class SppdController extends Controller
         // 5. Simpan Relasi Many-to-Many (Pivot Table)
         $sppd->pegawais()->attach($request->pegawai_ids);
 
+        // Redirect back with NPSN if superadmin
+        if ($user->role === 'superadmin' && $request->has('npsn_sekolah')) {
+            return redirect()->route('sppd.index', ['npsn' => $request->npsn_sekolah])->with('success', 'Surat Perintah Perjalanan Dinas berhasil dibuat.');
+        }
+
         return redirect()->route('sppd.index')->with('success', 'Surat Perintah Perjalanan Dinas berhasil dibuat.');
     }
 
@@ -122,14 +155,25 @@ class SppdController extends Controller
     {
         $user = Auth::user();
 
-        $sppd = Sppd::with('pegawais')
-            ->where('id', $id)
-            ->where('npsn_sekolah', $user->npsn)
-            ->firstOrFail();
+        $sppdQuery = Sppd::with('pegawais')->where('id', $id);
 
-        $pegawais = Pegawai::where('npsn_sekolah', $user->npsn)->get();
+        if ($user->role !== 'superadmin') {
+            $sppdQuery->where('npsn_sekolah', $user->npsn);
+        }
 
-        $pejabats = Pegawai::where('npsn_sekolah', $user->npsn)
+        $sppd = $sppdQuery->firstOrFail();
+
+        // Determine context NPSN from the SPPD record itself
+        $npsn = $sppd->npsn_sekolah;
+
+        $sekolahContext = null;
+        if ($user->role === 'superadmin') {
+            $sekolahContext = Sekolah::where('npsn', $npsn)->first();
+        }
+
+        $pegawais = Pegawai::where('npsn_sekolah', $npsn)->get();
+
+        $pejabats = Pegawai::where('npsn_sekolah', $npsn)
             ->whereHas('jabatan', function ($query) {
                 $query->where('nama_jabatan', 'LIKE', '%Kepala%');
             })->get();
@@ -138,7 +182,7 @@ class SppdController extends Controller
             $pejabats = $pegawais;
         }
 
-        return view('sppd.edit', compact('sppd', 'pegawais', 'pejabats'));
+        return view('sppd.edit', compact('sppd', 'pegawais', 'pejabats', 'sekolahContext'));
     }
 
     /**
@@ -150,27 +194,31 @@ class SppdController extends Controller
 
         // 1. VALIDASI ULANG
         $request->validate([
-            'nomor_surat'       => 'required|string|max:255',
-            'tanggal_surat'     => 'required|date',
-            'tempat_terbit'     => 'required|string|max:255',
-            'pejabat_penerbit'  => 'required|string|max:255',
-            'pegawai_ids'       => 'required|array',
-            'pegawai_ids.*'     => 'exists:pegawais,id',
-            'dasar_surat'       => 'required|string',
-            'maksud_tujuan'     => 'required|string',
+            'nomor_surat' => 'required|string|max:255',
+            'tanggal_surat' => 'required|date',
+            'tempat_terbit' => 'required|string|max:255',
+            'pejabat_penerbit' => 'required|string|max:255',
+            'pegawai_ids' => 'required|array',
+            'pegawai_ids.*' => 'exists:pegawais,id',
+            'dasar_surat' => 'required|string',
+            'maksud_tujuan' => 'required|string',
             'asal_keberangkatan' => 'required|string|max:255',
-            'tempat_tujuan'     => 'required|string|max:255',
-            'hari_pelaksanaan'  => 'nullable|string|max:255',
+            'tempat_tujuan' => 'required|string|max:255',
+            'hari_pelaksanaan' => 'nullable|string|max:255',
             'waktu_pelaksanaan' => 'nullable|string|max:255',
             'tanggal_berangkat' => 'required|date',
-            'tanggal_kembali'   => 'required|date|after_or_equal:tanggal_berangkat',
-            'jenis_kendaraan'   => 'required|string|max:255',
-            'kode_rekening'     => 'nullable|string|max:255',
-            'instansi_tujuan'   => 'nullable|string|max:255',
-            'keterangan'        => 'nullable|string',
+            'tanggal_kembali' => 'required|date|after_or_equal:tanggal_berangkat',
+            'jenis_kendaraan' => 'required|string|max:255',
+            'kode_rekening' => 'nullable|string|max:255',
+            'instansi_tujuan' => 'nullable|string|max:255',
+            'keterangan' => 'nullable|string',
         ]);
 
-        $sppd = Sppd::where('id', $id)->where('npsn_sekolah', $user->npsn)->firstOrFail();
+        $sppdQuery = Sppd::where('id', $id);
+        if ($user->role !== 'superadmin') {
+            $sppdQuery->where('npsn_sekolah', $user->npsn);
+        }
+        $sppd = $sppdQuery->firstOrFail();
 
         // Hitung ulang lama hari
         $start = Carbon::parse($request->tanggal_berangkat);
@@ -189,6 +237,10 @@ class SppdController extends Controller
         // 3. Sinkronisasi Relasi Pegawai
         $sppd->pegawais()->sync($request->pegawai_ids);
 
+        if ($user->role === 'superadmin') {
+            return redirect()->route('sppd.index', ['npsn' => $sppd->npsn_sekolah])->with('success', 'Data SPPD berhasil diperbarui.');
+        }
+
         return redirect()->route('sppd.index')->with('success', 'Data SPPD berhasil diperbarui.');
     }
 
@@ -198,8 +250,19 @@ class SppdController extends Controller
     public function destroy($id)
     {
         $user = Auth::user();
-        $sppd = Sppd::where('id', $id)->where('npsn_sekolah', $user->npsn)->firstOrFail();
+
+        $sppdQuery = Sppd::where('id', $id);
+        if ($user->role !== 'superadmin') {
+            $sppdQuery->where('npsn_sekolah', $user->npsn);
+        }
+        $sppd = $sppdQuery->firstOrFail();
+
+        $npsn = $sppd->npsn_sekolah;
         $sppd->delete();
+
+        if ($user->role === 'superadmin') {
+            return redirect()->route('sppd.index', ['npsn' => $npsn])->with('success', 'Data SPPD berhasil dihapus.');
+        }
 
         return redirect()->route('sppd.index')->with('success', 'Data SPPD berhasil dihapus.');
     }
@@ -211,12 +274,16 @@ class SppdController extends Controller
     {
         $user = Auth::user();
 
-        $sppd = Sppd::with(['pegawais.jabatan', 'pegawais.golongan'])
-            ->where('id', $id)
-            ->where('npsn_sekolah', $user->npsn)
-            ->firstOrFail();
+        $sppdQuery = Sppd::with(['pegawais.jabatan', 'pegawais.golongan'])->where('id', $id);
 
-        $sekolah = Sekolah::where('npsn', $user->npsn)->first();
+        if ($user->role !== 'superadmin') {
+            $sppdQuery->where('npsn_sekolah', $user->npsn);
+        }
+
+        $sppd = $sppdQuery->firstOrFail();
+        $npsn = $sppd->npsn_sekolah;
+
+        $sekolah = Sekolah::where('npsn', $npsn)->first();
         $pemda = Pemda::first();
 
         // Logic Logo Base64 (Hosting Support)
@@ -232,7 +299,7 @@ class SppdController extends Controller
 
         // Logic Pejabat Penerbit
         $data_pejabat = Pegawai::with('jabatan')
-            ->where('npsn_sekolah', $user->npsn)
+            ->where('npsn_sekolah', $npsn)
             ->where('nama_pegawai', $sppd->pejabat_penerbit)
             ->first();
 

@@ -19,8 +19,8 @@ class DatabaseSeeder extends Seeder
 
         User::create([
             'name' => 'Administrator Pusat',
-            'email' => 'superadmin@sppd.com',
-            'password' => Hash::make('password123'), // Password default
+            'email' => 'wirawan.aang5@gmail.com',
+            'password' => Hash::make('A4n6w!r4w4n'), // Password default
             'role' => 'superadmin',
             'npsn' => null, // Superadmin tidak terikat sekolah
         ]);

@@ -7,4 +7,8 @@ use Illuminate\Database\Eloquent\Model;
 class Pemda extends Model
 {
     protected $guarded = ['id'];
+
+    protected $casts = [
+        'dasar_hukum' => 'array',
+    ];
 }

@@ -155,7 +155,7 @@
             <tr>
                 <td width="15%" align="center">
                     @if($logo_base64)
-                    <img src="{{ $logo_base64 }}" class="kop-logo" alt="Logo">
+                        <img src="{{ $logo_base64 }}" class="kop-logo" alt="Logo">
                     @endif
                 </td>
                 <td align="center">
@@ -191,7 +191,7 @@
                 <td>
                     <ol class="list-pegawai">
                         @foreach($sppd->pegawais as $pgw)
-                        <li>{{ $pgw->nama_pegawai }}</li>
+                            <li>{{ $pgw->nama_pegawai }}</li>
                         @endforeach
                     </ol>
                 </td>
@@ -206,11 +206,11 @@
                 <td>
                     <ol class="list-pegawai">
                         @foreach($sppd->pegawais as $pgw)
-                        <li>
-                            a. {{ $pgw->golongan->nama_golongan ?? '-' }}<br>
-                            b. {{ $pgw->jabatan->nama_jabatan ?? '-' }}
-                            c. -
-                        </li>
+                            <li>
+                                a. {{ $pgw->golongan->nama_golongan ?? '-' }}<br>
+                                b. {{ $pgw->jabatan->nama_jabatan ?? '-' }}
+                                c. -
+                            </li>
                         @endforeach
                     </ol>
                 </td>
@@ -318,7 +318,8 @@
                         <tr>
                             <td>{{ $pejabat }}</td>
                             <td>:</td>
-                            <td>{{ $sekolah->nama_sekolah }}<br><br><br><strong class="text-underline">{{ $sppd->pejabat_penerbit }}</strong><br>
+                            <td>{{ $sekolah->nama_sekolah }}<br><br><br><strong
+                                    class="text-underline">{{ $sppd->pejabat_penerbit }}</strong><br>
                                 NIP. {{ $nip_pejabat }}</td>
                         </tr>
                     </table>
@@ -406,7 +407,9 @@
                             <td><br><br><br><br></td>
                         </tr>
                         <tr>
-                            <td colspan="4" style="padding-left: 15px;"><strong class="text-underline">{{ $sppd->pejabat_penerbit }}</strong><br>NIP. {{ $nip_pejabat }}</td>
+                            <td colspan="4" style="padding-left: 15px;"><strong
+                                    class="text-underline">{{ $sppd->pejabat_penerbit }}</strong><br>NIP.
+                                {{ $nip_pejabat }}</td>
                         </tr>
                     </table>
                 </td>
@@ -414,7 +417,9 @@
                     <table class="tabel-noborder">
                         <tr>
                             <td>
-                                Telah diperiksa dengan keterangan bahwa perjalanan tersebut diatas benar-benar dilakukan atas perintahnya dan semata-mata untuk kepentingan jabatan dalam waktu yang sesingkat-singkatnya.
+                                Telah diperiksa dengan keterangan bahwa perjalanan tersebut diatas benar-benar dilakukan
+                                atas perintahnya dan semata-mata untuk kepentingan jabatan dalam waktu yang
+                                sesingkat-singkatnya.
                             </td>
                         </tr>
                     </table>
@@ -429,7 +434,9 @@
             <tr>
                 <td colspan="2">
                     <strong>VI. PERHATIAN</strong><br>
-                    Pejabat yang berwenang menerbitkan SPPD, pegawai yang melakukan perjalanan dinas, para pejabat yang mengesahkan tanggal berangkat/tiba, serta Bendaharawan bertanggung jawab berdasarkan peraturan-peraturan Keuangan Negara apabila Negara mendapat rugi akibat kesalahan, kealpaan.
+                    Pejabat yang berwenang menerbitkan SPPD, pegawai yang melakukan perjalanan dinas, para pejabat yang
+                    mengesahkan tanggal berangkat/tiba, serta Bendaharawan bertanggung jawab berdasarkan
+                    peraturan-peraturan Keuangan Negara apabila Negara mendapat rugi akibat kesalahan, kealpaan.
                 </td>
             </tr>
         </table>
@@ -444,13 +451,13 @@
             <div style="clear: both;"></div>
         </div>
     </div>
-        {{-- Buat halaman baru Untuk SPT --}}
+    {{-- Buat halaman baru Untuk SPT --}}
     <div class="container page-break">
         <table class="kop-table">
             <tr>
                 <td width="15%" align="center">
                     @if($logo_base64)
-                    <img src="{{ $logo_base64 }}" class="kop-logo" alt="Logo">
+                        <img src="{{ $logo_base64 }}" class="kop-logo" alt="Logo">
                     @endif
                 </td>
                 <td align="center">
@@ -470,13 +477,20 @@
                 <td width="10px">:</td>
                 <td>
                     <table class="tabel-noborder">
+                        @php
+                            $defaultDasar = $pemda->dasar_hukum ?? [];
+                        @endphp
+
+                        @foreach($defaultDasar as $index => $dasar)
                         <tr>
-                            <td>1. <br><br>2. <br><br>3. <br>4. <br></td>
-                            <td>Peraturan Daerah Kabupaten Pacitan Nomor 10 Tahun 2023 tentang APBD Kabupaten Pacitan Tahun Anggaran 2024<br>
-                                Peraturan Kepala Daerah Kabupaten Pacitan Nomor 142 Tahun 2023 tentang APBD Kabupaten Pacitan Tahun Anggaran 2024<br>
-                                Dokumen RKAS BOS {{ $sekolah->nama_sekolah }} Kabupaten Pacitan Tahun 2025<br>
-                                {{ $sppd->dasar_surat }}
-                            </td>
+                            <td width="20" style="vertical-align: top;">{{ $loop->iteration }}.</td>
+                            <td style="vertical-align: top; text-align: justify;">{{ $dasar }}</td>
+                        </tr>
+                        @endforeach
+
+                        <tr>
+                            <td width="20" style="vertical-align: top;">{{ count($defaultDasar) + 1 }}.</td>
+                            <td style="vertical-align: top; text-align: justify;">{{ $sppd->dasar_surat }}</td>
                         </tr>
                     </table>
                 </td>
@@ -492,16 +506,16 @@
                 <td>
                     <table width="100%" cellspacing="0" cellpadding="0">
                         @foreach($sppd->pegawais as $index => $pgw)
-                        <tr>
-                            <td width="20" valign="top">{{ $index + 1 }}.</td>
-                            <td>
-                                Nama: <strong>{{ $pgw->nama_pegawai }}</strong><br>
-                                NIP: {{ $pgw->nip ?? '-' }}<br>
-                                Pangkat/Gol: {{ $pgw->golongan->nama_golongan ?? '-' }}<br>
-                                Jabatan: {{ $pgw->jabatan->nama_jabatan ?? '-' }}<br>
-                                <br>
-                            </td>
-                        </tr>
+                            <tr>
+                                <td width="20" valign="top">{{ $index + 1 }}.</td>
+                                <td>
+                                    Nama: <strong>{{ $pgw->nama_pegawai }}</strong><br>
+                                    NIP: {{ $pgw->nip ?? '-' }}<br>
+                                    Pangkat/Gol: {{ $pgw->golongan->nama_golongan ?? '-' }}<br>
+                                    Jabatan: {{ $pgw->jabatan->nama_jabatan ?? '-' }}<br>
+                                    <br>
+                                </td>
+                            </tr>
                         @endforeach
                     </table>
                 </td>
@@ -514,7 +528,8 @@
                     <table width="100%">
                         <tr>
                             <td width="100">Hari / Tanggal</td>
-                            <td>: {{ $sppd->hari_pelaksanaan ?? '-' }}, {{ \Carbon\Carbon::parse($sppd->tanggal_berangkat)->translatedFormat('d F Y') }}</td>
+                            <td>: {{ $sppd->hari_pelaksanaan ?? '-' }},
+                                {{ \Carbon\Carbon::parse($sppd->tanggal_berangkat)->translatedFormat('d F Y') }}</td>
                         </tr>
                         <tr>
                             <td>Waktu</td>
@@ -530,7 +545,8 @@
         </table>
 
         <div style="margin-top: 20px; text-align: justify;">
-            Demikian Surat Perintah Tugas ini dibuat untuk dilaksanakan dengan sebaik-baiknya dan setelah melaksanakan tugas segera melaporkan hasilnya.
+            Demikian Surat Perintah Tugas ini dibuat untuk dilaksanakan dengan sebaik-baiknya dan setelah melaksanakan
+            tugas segera melaporkan hasilnya.
         </div>
 
         <div class="ttd-wrapper">
@@ -602,15 +618,16 @@
 
         <div class="ttd-wrapper">
             <div class="ttd-box">
-                {{ $sppd->tempat_terbit }}, {{ \Carbon\Carbon::parse($sppd->tanggal_kembali)->translatedFormat('d F Y') }}<br>
+                {{ $sppd->tempat_terbit }},
+                {{ \Carbon\Carbon::parse($sppd->tanggal_kembali)->translatedFormat('d F Y') }}<br>
                 Yang Melaporkan,
                 <br><br><br><br>
                 @foreach($sppd->pegawais as $pgw)
-                <div style="margin-bottom: 20px;">
-                    <br><br>
-                    <strong class="text-underline">{{ $pgw->nama_pegawai }}</strong><br>
-                    NIP. {{ $pgw->nip ?? '-' }}
-                </div>
+                    <div style="margin-bottom: 20px;">
+                        <br><br>
+                        <strong class="text-underline">{{ $pgw->nama_pegawai }}</strong><br>
+                        NIP. {{ $pgw->nip ?? '-' }}
+                    </div>
                 @endforeach
             </div>
             <div style="clear: both;"></div>
