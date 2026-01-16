@@ -107,6 +107,18 @@
                                             </svg>
                                         </a>
 
+                                        {{-- Reset Password Button --}}
+                                        <button type="button" 
+                                            @click="$dispatch('open-reset-modal', { id: {{ $sekolah->id }}, nama: '{{ $sekolah->nama_sekolah }}' })"
+                                            class="p-2 text-purple-600 hover:text-purple-800 bg-purple-100 hover:bg-purple-200 rounded-lg transition"
+                                            title="Reset Password">
+                                            <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
+                                                    d="M15 7a2 2 0 012 2m4 0a6 6 0 01-7.743 5.743L11 17H9v2H7v2H4a1 1 0 01-1-1v-2.586a1 1 0 01.293-.707l5.964-5.964A6 6 0 1121 9z">
+                                                </path>
+                                            </svg>
+                                        </button>
+
                                         <form action="{{ route('sekolah.destroy', $sekolah->id) }}" method="POST"
                                             onsubmit="return confirm('PERINGATAN KERAS:\n\nMenghapus Sekolah {{ $sekolah->nama_sekolah }} akan menghapus seluruh data terkait:\n- Akun Admin Sekolah\n- Data Pegawai\n- Data SPPD\n\nTindakan ini tidak dapat dibatalkan. Lanjutkan?');">
                                             @csrf
@@ -153,4 +165,102 @@
         </div>
 
     </main>
+
+    {{-- Reset Password Modal --}}
+    <div x-data="{ 
+            open: false, 
+            sekolahId: null, 
+            sekolahNama: '',
+            newPassword: '',
+            confirmPassword: ''
+         }"
+         @open-reset-modal.window="open = true; sekolahId = $event.detail.id; sekolahNama = $event.detail.nama; newPassword = ''; confirmPassword = '';"
+         x-show="open"
+         x-cloak
+         class="fixed inset-0 z-50 overflow-y-auto"
+         aria-labelledby="modal-title" role="dialog" aria-modal="true">
+        
+        {{-- Backdrop --}}
+        <div x-show="open" 
+             x-transition:enter="ease-out duration-300"
+             x-transition:enter-start="opacity-0"
+             x-transition:enter-end="opacity-100"
+             x-transition:leave="ease-in duration-200"
+             x-transition:leave-start="opacity-100"
+             x-transition:leave-end="opacity-0"
+             class="fixed inset-0 bg-gray-500 bg-opacity-75 transition-opacity"></div>
+
+        <div class="fixed inset-0 z-10 overflow-y-auto">
+            <div class="flex min-h-full items-center justify-center p-4 text-center sm:p-0">
+                <div x-show="open"
+                     x-transition:enter="ease-out duration-300"
+                     x-transition:enter-start="opacity-0 translate-y-4 sm:translate-y-0 sm:scale-95"
+                     x-transition:enter-end="opacity-100 translate-y-0 sm:scale-100"
+                     x-transition:leave="ease-in duration-200"
+                     x-transition:leave-start="opacity-100 translate-y-0 sm:scale-100"
+                     x-transition:leave-end="opacity-0 translate-y-4 sm:translate-y-0 sm:scale-95"
+                     @click.outside="open = false"
+                     class="relative transform overflow-hidden rounded-xl bg-white text-left shadow-xl transition-all sm:my-8 sm:w-full sm:max-w-lg">
+                    
+                    {{-- Header --}}
+                    <div class="bg-gradient-to-r from-purple-600 to-purple-700 px-6 py-4">
+                        <h3 class="text-lg font-bold text-white flex items-center">
+                            <svg class="w-6 h-6 mr-2" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 7a2 2 0 012 2m4 0a6 6 0 01-7.743 5.743L11 17H9v2H7v2H4a1 1 0 01-1-1v-2.586a1 1 0 01.293-.707l5.964-5.964A6 6 0 1121 9z"></path>
+                            </svg>
+                            Reset Password Admin Sekolah
+                        </h3>
+                        <p class="text-purple-200 text-sm mt-1" x-text="sekolahNama"></p>
+                    </div>
+
+                    {{-- Body --}}
+                    <form :action="'/sekolah/' + sekolahId + '/reset-password'" method="POST" class="p-6">
+                        @csrf
+                        
+                        <div class="space-y-4">
+                            <div>
+                                <label class="block text-sm font-bold text-gray-700 mb-2">Password Baru</label>
+                                <input type="password" name="new_password" x-model="newPassword" required minlength="6"
+                                    class="w-full border border-gray-300 rounded-lg px-4 py-3 focus:ring-2 focus:ring-purple-500 focus:outline-none transition"
+                                    placeholder="Minimal 6 karakter">
+                            </div>
+
+                            <div>
+                                <label class="block text-sm font-bold text-gray-700 mb-2">Konfirmasi Password</label>
+                                <input type="password" name="new_password_confirmation" x-model="confirmPassword" required minlength="6"
+                                    class="w-full border border-gray-300 rounded-lg px-4 py-3 focus:ring-2 focus:ring-purple-500 focus:outline-none transition"
+                                    placeholder="Ulangi password baru">
+                            </div>
+
+                            <div x-show="newPassword && confirmPassword && newPassword !== confirmPassword" 
+                                 class="bg-red-50 border-l-4 border-red-500 text-red-700 p-3 rounded text-sm">
+                                Password tidak cocok!
+                            </div>
+                        </div>
+
+                        {{-- Footer --}}
+                        <div class="mt-6 flex justify-end gap-3">
+                            <button type="button" @click="open = false"
+                                class="px-4 py-2 text-gray-700 bg-gray-100 hover:bg-gray-200 rounded-lg font-medium transition">
+                                Batal
+                            </button>
+                            <button type="submit" 
+                                :disabled="!newPassword || !confirmPassword || newPassword !== confirmPassword"
+                                :class="{'opacity-50 cursor-not-allowed': !newPassword || !confirmPassword || newPassword !== confirmPassword}"
+                                class="px-6 py-2 bg-purple-600 hover:bg-purple-700 text-white rounded-lg font-bold transition">
+                                Reset Password
+                            </button>
+                        </div>
+                    </form>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    @if(session('error'))
+    <script>
+        alert('{{ session('error') }}');
+    </script>
+    @endif
+
 @endsection

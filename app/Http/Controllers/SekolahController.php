@@ -68,4 +68,34 @@ class SekolahController extends Controller
 
         return redirect()->route('sekolah.index')->with('success', 'Sekolah dan seluruh datanya berhasil dihapus permanen.');
     }
+
+    // Reset Password Admin Sekolah
+    public function resetPassword(Request $request, $id)
+    {
+        $sekolah = Sekolah::findOrFail($id);
+        
+        $request->validate([
+            'new_password' => 'required|min:6|confirmed',
+        ], [
+            'new_password.required' => 'Password baru wajib diisi.',
+            'new_password.min' => 'Password minimal 6 karakter.',
+            'new_password.confirmed' => 'Konfirmasi password tidak cocok.',
+        ]);
+
+        // Find user with this NPSN
+        $user = User::where('npsn', $sekolah->npsn)->first();
+        
+        if (!$user) {
+            return redirect()->route('sekolah.index')
+                ->with('error', 'Akun admin untuk sekolah ini tidak ditemukan.');
+        }
+
+        // Update password
+        $user->update([
+            'password' => bcrypt($request->new_password),
+        ]);
+
+        return redirect()->route('sekolah.index')
+            ->with('success', 'Password untuk ' . $sekolah->nama_sekolah . ' berhasil direset.');
+    }
 }

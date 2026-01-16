@@ -76,6 +76,7 @@ Route::middleware('auth')->group(function () {
         Route::get('/sekolah/{id}/edit', [SekolahController::class, 'edit'])->name('sekolah.edit');
         Route::put('/sekolah/{id}', [SekolahController::class, 'update'])->name('sekolah.update');
         Route::delete('/sekolah/{id}', [SekolahController::class, 'destroy'])->name('sekolah.destroy');
+        Route::post('/sekolah/{id}/reset-password', [SekolahController::class, 'resetPassword'])->name('sekolah.resetPassword');
 
         // Master Data (Jabatan & Golongan)
         Route::get('/master-data', [MasterDataController::class, 'index'])->name('master.index');
