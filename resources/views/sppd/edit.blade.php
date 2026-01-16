@@ -41,6 +41,18 @@
             </a>
         </div>
 
+        {{-- Validation Errors --}}
+        @if ($errors->any())
+            <div class="mx-8 mt-6 bg-red-50 border-l-4 border-red-500 text-red-700 p-4 rounded">
+                <div class="font-bold mb-2">Terjadi kesalahan:</div>
+                <ul class="list-disc list-inside text-sm">
+                    @foreach ($errors->all() as $error)
+                        <li>{{ $error }}</li>
+                    @endforeach
+                </ul>
+            </div>
+        @endif
+
         <form action="{{ route('sppd.update', $sppd->id) }}" method="POST" class="p-8 space-y-8">
             @csrf
             @method('PUT')
@@ -163,11 +175,9 @@
                         <label class="block text-sm font-bold text-gray-700 mb-2">Jenis Kendaraan</label>
                         <select name="jenis_kendaraan" required
                             class="w-full border-gray-300 rounded-xl px-4 py-3 border focus:ring-2 focus:ring-orange-500 outline-none bg-white">
-                            <option value="{{ $sppd->jenis_kendaraan }}" selected disabled>{{ $sppd->jenis_kendaraan }}
-                            </option>
-                            <option value="Kendaraan Dinas">Kendaraan Dinas</option>
-                            <option value="Kendaraan Umum">Kendaraan Umum</option>
-                            <option value="Kendaraan Pribadi">Kendaraan Pribadi</option>
+                            <option value="Kendaraan Dinas" {{ $sppd->jenis_kendaraan == 'Kendaraan Dinas' ? 'selected' : '' }}>Kendaraan Dinas</option>
+                            <option value="Kendaraan Umum" {{ $sppd->jenis_kendaraan == 'Kendaraan Umum' ? 'selected' : '' }}>Kendaraan Umum</option>
+                            <option value="Kendaraan Pribadi" {{ $sppd->jenis_kendaraan == 'Kendaraan Pribadi' ? 'selected' : '' }}>Kendaraan Pribadi</option>
                         </select>
                     </div>
                     <div>
