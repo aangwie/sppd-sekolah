@@ -208,7 +208,7 @@
                         @foreach($sppd->pegawais as $pgw)
                             <li>
                                 a. {{ $pgw->golongan->nama_golongan ?? '-' }}<br>
-                                b. {{ $pgw->jabatan->nama_jabatan ?? '-' }}
+                                b. {{ $pgw->jabatan->nama_jabatan ?? '-' }}<br>
                                 c. -
                             </li>
                         @endforeach
