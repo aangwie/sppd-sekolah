@@ -251,13 +251,17 @@
             </tr>
             <tr>
                 <td align="center">8</td>
+                <td>Pengikut: Nama</td>
+                <td align="center">Tanggal Lahir | Keterangan</td>
+            </tr>
+            <tr>
+                <td></td>
                 <td>
-                    Pengikut: Nama<br>
                     1.<br>
                     2.
                 </td>
-                <td>
-                    <br><br><br>
+                <td align="center">
+                    |<br>|<br>|
                 </td>
             </tr>
             <tr>
@@ -409,7 +413,8 @@
                         <tr>
                             <td colspan="4" style="padding-left: 15px;"><strong
                                     class="text-underline">{{ $sppd->pejabat_penerbit }}</strong><br>NIP.
-                                {{ $nip_pejabat }}</td>
+                                {{ $nip_pejabat }}
+                            </td>
                         </tr>
                     </table>
                 </td>
@@ -482,10 +487,10 @@
                         @endphp
 
                         @foreach($defaultDasar as $index => $dasar)
-                        <tr>
-                            <td width="20" style="vertical-align: top;">{{ $loop->iteration }}.</td>
-                            <td style="vertical-align: top; text-align: justify;">{{ $dasar }}</td>
-                        </tr>
+                            <tr>
+                                <td width="20" style="vertical-align: top;">{{ $loop->iteration }}.</td>
+                                <td style="vertical-align: top; text-align: justify;">{{ $dasar }}</td>
+                            </tr>
                         @endforeach
 
                         <tr>
@@ -508,7 +513,7 @@
                         @foreach($sppd->pegawais as $index => $pgw)
                             <tr>
                                 <td width="10" valign="bottom">{{ $index + 1 }}.</td>
-                                <td >
+                                <td>
                                     <table class="tabel-noborder">
                                         <tr>
                                             <td>Nama</td>
@@ -546,7 +551,8 @@
                         <tr>
                             <td width="100">Hari / Tanggal</td>
                             <td>: {{ $sppd->hari_pelaksanaan ?? '-' }},
-                                {{ \Carbon\Carbon::parse($sppd->tanggal_berangkat)->translatedFormat('d F Y') }}</td>
+                                {{ \Carbon\Carbon::parse($sppd->tanggal_berangkat)->translatedFormat('d F Y') }}
+                            </td>
                         </tr>
                         <tr>
                             <td>Waktu</td>
