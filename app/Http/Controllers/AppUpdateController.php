@@ -177,6 +177,14 @@ class AppUpdateController extends Controller
             Artisan::call('down');
             $output[] = "Aplikasi masuk ke Mode Maintenance.";
 
+            // 1b. Cek Izin Direktori
+            if (!is_writable(base_path())) {
+                $output[] = "WARNING: Direktori utama (" . base_path() . ") tidak dapat ditulis (Read-only). Update mungkin gagal.";
+            }
+            if (is_dir(base_path('.git')) && !is_writable(base_path('.git'))) {
+                $output[] = "WARNING: Direktori .git tidak dapat ditulis. Git tidak akan bisa mengupdate file.";
+            }
+
             // 2. Jalankan Git Pull (Menggunakan shell_exec manual agar lebih kompatibel di shared hosting)
             // 2>&1 berguna menangkap error output
             // 2. Jalankan Git Force Update (Fetch + Reset Hard)
@@ -192,39 +200,53 @@ class AppUpdateController extends Controller
             // Dapatkan URL remote origin
             $getRemoteCmd = 'cd ' . base_path() . ' && git remote get-url origin 2>&1';
             $remoteUrl = trim(shell_exec($getRemoteCmd));
+            $output[] = "Remote URL saat ini: " . $remoteUrl;
             
             // Ubah URL remote untuk menggunakan token
             // Format: https://TOKEN@github.com/user/repo.git
             if (strpos($remoteUrl, 'https://') === 0) {
-                // Hapus https:// dan tambahkan token
-                $urlWithoutProtocol = str_replace('https://', '', $remoteUrl);
-                // Hapus token lama jika ada (format: token@...)
-                $urlWithoutProtocol = preg_replace('/^[^@]+@/', '', $urlWithoutProtocol);
-                $authenticatedUrl = 'https://' . $githubToken . '@' . $urlWithoutProtocol;
+                // Hapus https:// jika ada
+                $urlPart = substr($remoteUrl, 8);
+                // Hapus token/user lama jika ada (format: user@...)
+                if (strpos($urlPart, '@') !== false) {
+                    $urlPart = substr($urlPart, strpos($urlPart, '@') + 1);
+                }
+                $authenticatedUrl = "https://{$githubToken}@{$urlPart}";
             } else {
-                // Jika SSH atau format lain, gunakan URL asli
+                // Jika format lain (SSH), kita tidak bisa otomatis injeksi token via HTTPS
                 $authenticatedUrl = $remoteUrl;
+                $output[] = "WARNING: Format remote URL bukan HTTPS. Token mungkin tidak berpengaruh.";
             }
             
-            // Set remote URL dengan token
+            // Set remote URL dengan token secara sementara
+            $output[] = "Mencoba set remote URL dengan token (hidden)...";
             $setRemoteCmd = 'cd ' . base_path() . ' && git remote set-url origin "' . $authenticatedUrl . '" 2>&1';
-            shell_exec($setRemoteCmd);
+            $setResult = shell_exec($setRemoteCmd);
+            if ($setResult) $output[] = "Set Remote Result: " . $setResult;
             
-            // Lakukan fetch dan reset
-            $command = 'cd ' . base_path() . ' && git fetch origin main && git reset --hard origin/main 2>&1';
+            // Cek koneksi ke remote (fetch)
+            $output[] = "Menjalankan git fetch origin main...";
+            $fetchCmd = 'cd ' . base_path() . ' && git fetch origin main 2>&1';
+            $fetchOutput = shell_exec($fetchCmd);
+            $output[] = "Fetch Output:\n" . ($fetchOutput ?: "(Tidak ada output)");
 
-            $gitOutput = shell_exec($command);
+            // Lakukan reset hard
+            $output[] = "Menjalankan git reset --hard origin/main...";
+            $resetCmd = 'cd ' . base_path() . ' && git reset --hard origin/main 2>&1';
+            $resetOutput = shell_exec($resetCmd);
+            $output[] = "Reset Output:\n" . ($resetOutput ?: "(Tidak ada output)");
             
-            // Kembalikan URL remote ke format tanpa token (untuk keamanan)
-            $setRemoteCmd = 'cd ' . base_path() . ' && git remote set-url origin "' . $remoteUrl . '" 2>&1';
-            shell_exec($setRemoteCmd);
+            // Kembalikan URL remote ke format asli (untuk keamanan)
+            $output[] = "Mengembalikan remote URL asli...";
+            $restoreRemoteCmd = 'cd ' . base_path() . ' && git remote set-url origin "' . $remoteUrl . '" 2>&1';
+            shell_exec($restoreRemoteCmd);
 
-            // Cek output untuk memastikan sukses
-            if (strpos($gitOutput, 'HEAD is now at') !== false || strpos($gitOutput, 'Fetching') !== false) {
-                $output[] = "Git Update Berhasil (Force Mode):\n" . $gitOutput;
+            // Cek hasil akhir git
+            if (strpos($resetOutput, 'HEAD is now at') !== false) {
+                $output[] = "Git Update Berhasil (Force Mode).";
             } else {
-                // Jika output aneh, tetap catat tapi mungkin warning
-                $output[] = "Git Output:\n" . $gitOutput;
+                $status = 'error'; // Jika reset gagal, tandai error
+                $output[] = "ERROR: Git Update mungkin gagal. Silakan periksa output di atas.";
             }
             // 3. Install/Update Dependencies (Opsional, jika hosting support composer)
             // $composer = Process::path(base_path())->run('composer install --no-dev --optimize-autoloader');
