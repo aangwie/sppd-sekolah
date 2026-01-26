@@ -99,6 +99,7 @@ Route::middleware('auth')->group(function () {
         Route::post('/update-aplikasi/save-token', [AppUpdateController::class, 'saveToken'])->name('app.update.saveToken');
         Route::post('/update-aplikasi/clear-config', [AppUpdateController::class, 'clearConfig'])->name('app.update.clearConfig');
         Route::post('/update-aplikasi/clear-cache', [AppUpdateController::class, 'clearCache'])->name('app.update.clearCache');
+        Route::post('/update-aplikasi/run-migration', [AppUpdateController::class, 'runMigration'])->name('app.update.runMigration');
         Route::post('/update-aplikasi/symlink-storage', [AppUpdateController::class, 'symlinkStorage'])->name('app.update.symlinkStorage');
 
         // PROFIL SUPERADMIN (Ganti Password)

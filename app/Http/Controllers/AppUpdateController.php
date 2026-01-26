@@ -85,6 +85,26 @@ class AppUpdateController extends Controller
     }
 
     /**
+     * Run database migrations
+     */
+    public function runMigration()
+    {
+        try {
+            Artisan::call('migrate', ['--force' => true]);
+            return redirect()->route('app.update.index')->with([
+                'update_status' => 'success',
+                'logs' => ['Database migration berhasil dijalankan.', Artisan::output()]
+            ]);
+        } catch (\Exception $e) {
+            Log::error("Gagal menjalankan migrasi: " . $e->getMessage());
+            return redirect()->route('app.update.index')->with([
+                'update_status' => 'error',
+                'logs' => ['Gagal menjalankan migrasi: ' . $e->getMessage()]
+            ]);
+        }
+    }
+
+    /**
      * Create storage symlink
      * - Localhost: uses default Laravel storage:link
      * - Shared Hosting: /root/laravel_sppd/storage/app/public -> /root/public_html/storage
