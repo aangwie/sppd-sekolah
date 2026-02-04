@@ -150,313 +150,9 @@
 
 <body>
 
-    <div class="container page-break">
-        <table class="kop-table">
-            <tr>
-                <td width="15%" align="center">
-                    @if($logo_base64)
-                        <img src="{{ $logo_base64 }}" class="kop-logo" alt="Logo">
-                    @endif
-                </td>
-                <td align="center">
-                    <div class="kop-pemda">{{ $pemda->nama_pemda }}</div>
-                    <div class="kop-sekolah">{{ $sekolah->nama_sekolah }}</div>
-                    <div class="kop-alamat">{{ $sekolah->alamat_sekolah }}</div>
-                </td>
-            </tr>
-        </table>
-
-        <div class="text-left-special" style="font-size: 12pt;">
-            <table class="tabel-noborder">
-                <tr>
-                    <td>Lembar ke<br>Kode No<br>Nomor</td>
-                    <td>:<br>:<br>:</td>
-                    <td>1<br>..........<br>{{ $sppd->nomor_surat }}</td>
-                </tr>
-            </table>
-        </div>
-
-        <div class="judul-surat">SURAT PERINTAH PERJALANAN DINAS (SPPD)</div>
-        <br>
-
-        <table class="table-border">
-            <tr>
-                <td width="5%" align="center">1</td>
-                <td width="40%">Pengguna Anggaran</td>
-                <td>Kepala Sekolah</td>
-            </tr>
-            <tr>
-                <td align="center">2</td>
-                <td>Nama Pegawai yang melaksanakan perjalanan dinas</td>
-                <td>
-                    <ol class="list-pegawai">
-                        @foreach($sppd->pegawais as $pgw)
-                            <li>{{ $pgw->nama_pegawai }}</li>
-                        @endforeach
-                    </ol>
-                </td>
-            </tr>
-            <tr>
-                <td align="center">3</td>
-                <td>
-                    a. Pangkat dan Golongan<br>
-                    b. Jabatan / Instansi<br>
-                    c. Tingkat Biaya Perjalanan Dinas
-                </td>
-                <td>
-                    <ol class="list-pegawai">
-                        @foreach($sppd->pegawais as $pgw)
-                            <li>
-                                a. {{ $pgw->golongan->nama_golongan ?? '-' }}<br>
-                                b. {{ $pgw->jabatan->nama_jabatan ?? '-' }}<br>
-                                c. -
-                            </li>
-                        @endforeach
-                    </ol>
-                </td>
-            </tr>
-            <tr>
-                <td align="center">4</td>
-                <td>Maksud Perjalanan Dinas</td>
-                <td>{{ $sppd->maksud_tujuan }}</td>
-            </tr>
-            <tr>
-                <td align="center">5</td>
-                <td>Alat angkutan yang dipergunakan</td>
-                <td>{{ $sppd->jenis_kendaraan }}</td>
-            </tr>
-            <tr>
-                <td align="center">6</td>
-                <td>
-                    a. Tempat Berangkat<br>
-                    b. Tempat Tujuan
-                </td>
-                <td>
-                    a. {{ $sppd->asal_keberangkatan }}<br>
-                    b. {{ $sppd->tempat_tujuan }}
-                </td>
-            </tr>
-            <tr>
-                <td align="center">7</td>
-                <td>
-                    a. Lamanya Perjalanan Dinas<br>
-                    b. Tanggal Berangkat<br>
-                    c. Tanggal Kembali
-                </td>
-                <td>
-                    a. {{ $sppd->lama_hari }} hari<br>
-                    b. {{ \Carbon\Carbon::parse($sppd->tanggal_berangkat)->translatedFormat('d F Y') }}<br>
-                    c. {{ \Carbon\Carbon::parse($sppd->tanggal_kembali)->translatedFormat('d F Y') }}
-                </td>
-            </tr>
-            <tr>
-                <td align="center">8</td>
-                <td>Pengikut: Nama</td>
-                <td align="center">Tanggal Lahir | Keterangan</td>
-            </tr>
-            <tr>
-                <td></td>
-                <td>
-                    1.<br>
-                    2.
-                </td>
-                <td align="center">
-                    |<br>|<br>|
-                </td>
-            </tr>
-            <tr>
-                <td align="center">9</td>
-                <td>
-                    Pembebanan Anggaran<br>
-                    a. Instansi<br>
-                    b. Kode Rekening / Akun
-                </td>
-                <td>
-                    <br>
-                    a. {{ $sekolah->nama_sekolah }}<br>
-                    b. {{ $sppd->kode_rekening ?? '-' }}
-                </td>
-            </tr>
-            <tr>
-                <td align="center">10</td>
-                <td>Keterangan Lain-lain</td>
-                <td>{{ $sppd->keterangan }}</td>
-            </tr>
-        </table>
-        <div class="ttd-wrapper">
-            <div class="ttd-box">
-                Dikeluarkan di: {{ $sppd->tempat_terbit }}<br>
-                Pada Tanggal: {{ \Carbon\Carbon::parse($sppd->tanggal_surat)->translatedFormat('d F Y') }}<br>
-                <br>
-                <p>{{ $pejabat }}</p>
-                <br><br><br><br>
-                <strong class="text-underline">{{ $sppd->pejabat_penerbit }}</strong>
-                </br> NIP. {{ $nip_pejabat }}
-                {{-- Anda bisa menambah NIP Kepala Sekolah di profil sekolah jika perlu --}}
-            </div>
-            <div style="clear: both;"></div>
-        </div>
-    </div>
-    {{-- Surat Baru Bagian 2 SPPD --}}
-    <div class="container page-break">
-        <table class="table-border">
-            <tr>
-                <td width="50%"></td>
-                <td width="50%">
-                    <table class="tabel-noborder">
-                        <tr>
-                            <td>Berangkat dari</td>
-                            <td>:</td>
-                            <td>{{ $sppd->asal_keberangkatan }}</td>
-                        </tr>
-                        <tr>
-                            <td>Ke</td>
-                            <td>:</td>
-                            <td>{{ $sppd->tempat_tujuan }}</td>
-                        </tr>
-                        <tr>
-                            <td>Pada Tanggal</td>
-                            <td>:</td>
-                            <td>{{ \Carbon\Carbon::parse($sppd->tanggal_berangkat)->translatedFormat('d F Y') }}</td>
-                        </tr>
-                        <tr>
-                            <td>{{ $pejabat }}</td>
-                            <td>:</td>
-                            <td>{{ $sekolah->nama_sekolah }}<br><br><br><strong
-                                    class="text-underline">{{ $sppd->pejabat_penerbit }}</strong><br>
-                                NIP. {{ $nip_pejabat }}</td>
-                        </tr>
-                    </table>
-                </td>
-            </tr>
-            <tr>
-                <td>
-                    <table class="tabel-noborder">
-                        <tr>
-                            <td>II.</td>
-                            <td> Tiba di<br> Pada Tanggal<br> Kepala<br><br><br></td>
-                            <td>:<br>:<br>:</td>
-                        </tr>
-                    </table>
-                </td>
-                <td>
-                    <table class="tabel-noborder">
-                        <tr>
-                            <td> Tiba di<br> Pada Tanggal<br> Kepala</td>
-                            <td>:<br>:<br>:</td>
-                            <td><br><br><br></td>
-                        </tr>
-                    </table>
-                </td>
-            </tr>
-            <tr>
-                <td>
-                    <table class="tabel-noborder">
-                        <tr>
-                            <td>III.</td>
-                            <td> Tiba di<br> Pada Tanggal<br> Kepala<br><br><br></td>
-                            <td>:<br>:<br>:</td>
-                        </tr>
-                    </table>
-                </td>
-                <td>
-                    <table class="tabel-noborder">
-                        <tr>
-                            <td> Tiba di<br> Pada Tanggal<br> Kepala</td>
-                            <td>:<br>:<br>:</td>
-                            <td><br><br><br></td>
-                        </tr>
-                    </table>
-                </td>
-            </tr>
-            <tr>
-                <td>
-                    <table class="tabel-noborder">
-                        <tr>
-                            <td>IV.</td>
-                            <td> Tiba di<br> Pada Tanggal<br> Kepala<br><br><br></td>
-                            <td>:<br>:<br>:</td>
-                        </tr>
-                    </table>
-                </td>
-                <td>
-                    <table class="tabel-noborder">
-                        <tr>
-                            <td> Tiba di<br> Pada Tanggal<br> Kepala</td>
-                            <td>:<br>:<br>:</td>
-                            <td><br><br><br></td>
-                        </tr>
-                    </table>
-                </td>
-            </tr>
-            <tr>
-                <td>
-                    <table class="tabel-noborder">
-                        <tr>
-                            <td>V.</td>
-                            <td>Tiba di</td>
-                            <td>:</td>
-                            <td>{{ $sekolah->nama_sekolah }}</td>
-                        </tr>
-                        <tr>
-                            <td></td>
-                            <td>Pada Tanggal</td>
-                            <td>:</td>
-                            <td>{{ \Carbon\Carbon::parse($sppd->tanggal_kembali)->translatedFormat('d F Y') }}</td>
-                        </tr>
-                        <tr>
-                            <td></td>
-                            <td>{{ $pejabat }}</td>
-                            <td></td>
-                            <td><br><br><br><br></td>
-                        </tr>
-                        <tr>
-                            <td colspan="4" style="padding-left: 15px;"><strong
-                                    class="text-underline">{{ $sppd->pejabat_penerbit }}</strong><br>NIP.
-                                {{ $nip_pejabat }}
-                            </td>
-                        </tr>
-                    </table>
-                </td>
-                <td>
-                    <table class="tabel-noborder">
-                        <tr>
-                            <td>
-                                Telah diperiksa dengan keterangan bahwa perjalanan tersebut diatas benar-benar dilakukan
-                                atas perintahnya dan semata-mata untuk kepentingan jabatan dalam waktu yang
-                                sesingkat-singkatnya.
-                            </td>
-                        </tr>
-                    </table>
-                </td>
-            </tr>
-            <tr>
-                <td colspan="2">
-                    <strong>V. CATATAN LAIN-LAIN</strong><br>
-                    <br>
-                </td>
-            </tr>
-            <tr>
-                <td colspan="2">
-                    <strong>VI. PERHATIAN</strong><br>
-                    Pejabat yang berwenang menerbitkan SPPD, pegawai yang melakukan perjalanan dinas, para pejabat yang
-                    mengesahkan tanggal berangkat/tiba, serta Bendaharawan bertanggung jawab berdasarkan
-                    peraturan-peraturan Keuangan Negara apabila Negara mendapat rugi akibat kesalahan, kealpaan.
-                </td>
-            </tr>
-        </table>
-
-        <div class="ttd-wrapper">
-            <div class="ttd-box">
-                Pengguna Anggaran
-                <br><br><br><br>
-                <strong class="text-underline">{{ $sppd->pejabat_penerbit }}</strong><br>
-                {{ $nip_pejabat }}
-            </div>
-            <div style="clear: both;"></div>
-        </div>
-    </div>
-    {{-- Buat halaman baru Untuk SPT --}}
+    {{-- ============================================= --}}
+    {{-- HALAMAN 1: SURAT TUGAS (1 halaman untuk semua pegawai) --}}
+    {{-- ============================================= --}}
     <div class="container page-break">
         <table class="kop-table">
             <tr>
@@ -528,12 +224,12 @@
                                         <tr>
                                             <td>Pangkat/Golongan</td>
                                             <td>:</td>
-                                            <td>{{ $pgw->golongan->nama_golongan }}</td>
+                                            <td>{{ $pgw->golongan->nama_golongan ?? '-' }}</td>
                                         </tr>
                                         <tr>
                                             <td>Jabatan</td>
                                             <td>:</td>
-                                            <td>{{ $pgw->jabatan->nama_jabatan }}</td>
+                                            <td>{{ $pgw->jabatan->nama_jabatan ?? '-' }}</td>
                                         </tr>
                                     </table>
                                 </td>
@@ -586,76 +282,383 @@
         </div>
     </div>
 
-    <div class="container">
-        <div class="judul-surat">LAPORAN PERJALANAN DINAS</div>
-        <br>
+    {{-- ============================================= --}}
+    {{-- HALAMAN 2: SPPD Bagian 1 (per pegawai) --}}
+    {{-- ============================================= --}}
+    @foreach($sppd->pegawais as $pgw)
+        <div class="container page-break">
+            <table class="kop-table">
+                <tr>
+                    <td width="15%" align="center">
+                        @if($logo_base64)
+                            <img src="{{ $logo_base64 }}" class="kop-logo" alt="Logo">
+                        @endif
+                    </td>
+                    <td align="center">
+                        <div class="kop-pemda">{{ $pemda->nama_pemda }}</div>
+                        <div class="kop-sekolah">{{ $sekolah->nama_sekolah }}</div>
+                        <div class="kop-alamat">{{ $sekolah->alamat_sekolah }}</div>
+                    </td>
+                </tr>
+            </table>
 
-        <table class="table-border">
-            <tr>
-                <td width="5%" align="center">1</td>
-                <td width="30%">Dasar</td>
-                <td>{{ $sppd->dasar_surat }}</td>
-            </tr>
-            <tr>
-                <td align="center">2</td>
-                <td>Maksud / Tujuan</td>
-                <td>{{ $sppd->maksud_tujuan }}</td>
-            </tr>
-            <tr>
-                <td align="center">3</td>
-                <td>Waktu Pelaksanaan</td>
-                <td>{{ \Carbon\Carbon::parse($sppd->tanggal_berangkat)->translatedFormat('l, d F Y') }}</td>
-            </tr>
-            <tr>
-                <td align="center">4</td>
-                <td>Tempat Pelaksanaan</td>
-                <td>{{ $sppd->tempat_tujuan }}</td>
-            </tr>
-            <tr>
-                <td align="center">5</td>
-                <td>Hadir Dalam Pertemuan</td>
-                <td>
-                </td>
-            </tr>
-            <tr>
-                <td align="center">6</td>
-                <td>Petunjuk / Arahan yang diberikan</td>
-                <td height="50px"></td>
-            </tr>
-            <tr>
-                <td align="center">7</td>
-                <td>Masalah / Temuan</td>
-                <td height="50px"></td>
-            </tr>
-            <tr>
-                <td align="center">8</td>
-                <td>Saran / Tindakan</td>
-                <td height="50px"></td>
-            </tr>
-            <tr>
-                <td align="center">9</td>
-                <td>Keterangan Lain-lain</td>
-                <td></td>
-            </tr>
-        </table>
+            <div class="text-left-special" style="font-size: 12pt;">
+                <table class="tabel-noborder">
+                    <tr>
+                        <td>Lembar ke<br>Kode No<br>Nomor</td>
+                        <td>:<br>:<br>:</td>
+                        <td>1<br>..........<br>{{ $sppd->nomor_surat }}</td>
+                    </tr>
+                </table>
+            </div>
 
-        <div class="ttd-wrapper">
-            <div class="ttd-box">
-                {{ $sppd->tempat_terbit }},
-                {{ \Carbon\Carbon::parse($sppd->tanggal_kembali)->translatedFormat('d F Y') }}<br>
-                Yang Melaporkan,
-                <br><br><br><br>
-                @foreach($sppd->pegawais as $pgw)
+            <div class="judul-surat">SURAT PERINTAH PERJALANAN DINAS (SPPD)</div>
+            <br>
+
+            <table class="table-border">
+                <tr>
+                    <td width="5%" align="center">1</td>
+                    <td width="40%">Pengguna Anggaran</td>
+                    <td>Kepala Sekolah</td>
+                </tr>
+                <tr>
+                    <td align="center">2</td>
+                    <td>Nama Pegawai yang melaksanakan perjalanan dinas</td>
+                    <td>{{ $pgw->nama_pegawai }}</td>
+                </tr>
+                <tr>
+                    <td align="center">3</td>
+                    <td>
+                        a. Pangkat dan Golongan<br>
+                        b. Jabatan / Instansi<br>
+                        c. Tingkat Biaya Perjalanan Dinas
+                    </td>
+                    <td>
+                        a. {{ $pgw->golongan->nama_golongan ?? '-' }}<br>
+                        b. {{ $pgw->jabatan->nama_jabatan ?? '-' }}<br>
+                        c. -
+                    </td>
+                </tr>
+                <tr>
+                    <td align="center">4</td>
+                    <td>Maksud Perjalanan Dinas</td>
+                    <td>{{ $sppd->maksud_tujuan }}</td>
+                </tr>
+                <tr>
+                    <td align="center">5</td>
+                    <td>Alat angkutan yang dipergunakan</td>
+                    <td>{{ $sppd->jenis_kendaraan }}</td>
+                </tr>
+                <tr>
+                    <td align="center">6</td>
+                    <td>
+                        a. Tempat Berangkat<br>
+                        b. Tempat Tujuan
+                    </td>
+                    <td>
+                        a. {{ $sppd->asal_keberangkatan }}<br>
+                        b. {{ $sppd->tempat_tujuan }}
+                    </td>
+                </tr>
+                <tr>
+                    <td align="center">7</td>
+                    <td>
+                        a. Lamanya Perjalanan Dinas<br>
+                        b. Tanggal Berangkat<br>
+                        c. Tanggal Kembali
+                    </td>
+                    <td>
+                        a. {{ $sppd->lama_hari }} hari<br>
+                        b. {{ \Carbon\Carbon::parse($sppd->tanggal_berangkat)->translatedFormat('d F Y') }}<br>
+                        c. {{ \Carbon\Carbon::parse($sppd->tanggal_kembali)->translatedFormat('d F Y') }}
+                    </td>
+                </tr>
+                <tr>
+                    <td align="center">8</td>
+                    <td>Pengikut: Nama</td>
+                    <td align="center">Tanggal Lahir | Keterangan</td>
+                </tr>
+                <tr>
+                    <td></td>
+                    <td>
+                        1.<br>
+                        2.
+                    </td>
+                    <td align="center">
+                        |<br>|<br>|
+                    </td>
+                </tr>
+                <tr>
+                    <td align="center">9</td>
+                    <td>
+                        Pembebanan Anggaran<br>
+                        a. Instansi<br>
+                        b. Kode Rekening / Akun
+                    </td>
+                    <td>
+                        <br>
+                        a. {{ $sekolah->nama_sekolah }}<br>
+                        b. {{ $sppd->kode_rekening ?? '-' }}
+                    </td>
+                </tr>
+                <tr>
+                    <td align="center">10</td>
+                    <td>Keterangan Lain-lain</td>
+                    <td>{{ $sppd->keterangan }}</td>
+                </tr>
+            </table>
+            <div class="ttd-wrapper">
+                <div class="ttd-box">
+                    Dikeluarkan di: {{ $sppd->tempat_terbit }}<br>
+                    Pada Tanggal: {{ \Carbon\Carbon::parse($sppd->tanggal_surat)->translatedFormat('d F Y') }}<br>
+                    <br>
+                    <p>{{ $pejabat }}</p>
+                    <br><br><br><br>
+                    <strong class="text-underline">{{ $sppd->pejabat_penerbit }}</strong>
+                    </br> NIP. {{ $nip_pejabat }}
+                </div>
+                <div style="clear: both;"></div>
+            </div>
+        </div>
+    @endforeach
+
+    {{-- ============================================= --}}
+    {{-- HALAMAN 3: SPPD Bagian 2 (per pegawai) --}}
+    {{-- ============================================= --}}
+    @foreach($sppd->pegawais as $pgw)
+        <div class="container page-break">
+            <table class="table-border">
+                <tr>
+                    <td width="50%"></td>
+                    <td width="50%">
+                        <table class="tabel-noborder">
+                            <tr>
+                                <td>Berangkat dari</td>
+                                <td>:</td>
+                                <td>{{ $sppd->asal_keberangkatan }}</td>
+                            </tr>
+                            <tr>
+                                <td>Ke</td>
+                                <td>:</td>
+                                <td>{{ $sppd->tempat_tujuan }}</td>
+                            </tr>
+                            <tr>
+                                <td>Pada Tanggal</td>
+                                <td>:</td>
+                                <td>{{ \Carbon\Carbon::parse($sppd->tanggal_berangkat)->translatedFormat('d F Y') }}</td>
+                            </tr>
+                            <tr>
+                                <td>{{ $pejabat }}</td>
+                                <td>:</td>
+                                <td>{{ $sekolah->nama_sekolah }}<br><br><br><strong
+                                        class="text-underline">{{ $sppd->pejabat_penerbit }}</strong><br>
+                                    NIP. {{ $nip_pejabat }}</td>
+                            </tr>
+                        </table>
+                    </td>
+                </tr>
+                <tr>
+                    <td>
+                        <table class="tabel-noborder">
+                            <tr>
+                                <td>II.</td>
+                                <td> Tiba di<br> Pada Tanggal<br> Kepala<br><br><br></td>
+                                <td>:<br>:<br>:</td>
+                            </tr>
+                        </table>
+                    </td>
+                    <td>
+                        <table class="tabel-noborder">
+                            <tr>
+                                <td> Tiba di<br> Pada Tanggal<br> Kepala</td>
+                                <td>:<br>:<br>:</td>
+                                <td><br><br><br></td>
+                            </tr>
+                        </table>
+                    </td>
+                </tr>
+                <tr>
+                    <td>
+                        <table class="tabel-noborder">
+                            <tr>
+                                <td>III.</td>
+                                <td> Tiba di<br> Pada Tanggal<br> Kepala<br><br><br></td>
+                                <td>:<br>:<br>:</td>
+                            </tr>
+                        </table>
+                    </td>
+                    <td>
+                        <table class="tabel-noborder">
+                            <tr>
+                                <td> Tiba di<br> Pada Tanggal<br> Kepala</td>
+                                <td>:<br>:<br>:</td>
+                                <td><br><br><br></td>
+                            </tr>
+                        </table>
+                    </td>
+                </tr>
+                <tr>
+                    <td>
+                        <table class="tabel-noborder">
+                            <tr>
+                                <td>IV.</td>
+                                <td> Tiba di<br> Pada Tanggal<br> Kepala<br><br><br></td>
+                                <td>:<br>:<br>:</td>
+                            </tr>
+                        </table>
+                    </td>
+                    <td>
+                        <table class="tabel-noborder">
+                            <tr>
+                                <td> Tiba di<br> Pada Tanggal<br> Kepala</td>
+                                <td>:<br>:<br>:</td>
+                                <td><br><br><br></td>
+                            </tr>
+                        </table>
+                    </td>
+                </tr>
+                <tr>
+                    <td>
+                        <table class="tabel-noborder">
+                            <tr>
+                                <td>V.</td>
+                                <td>Tiba di</td>
+                                <td>:</td>
+                                <td>{{ $sekolah->nama_sekolah }}</td>
+                            </tr>
+                            <tr>
+                                <td></td>
+                                <td>Pada Tanggal</td>
+                                <td>:</td>
+                                <td>{{ \Carbon\Carbon::parse($sppd->tanggal_kembali)->translatedFormat('d F Y') }}</td>
+                            </tr>
+                            <tr>
+                                <td></td>
+                                <td>{{ $pejabat }}</td>
+                                <td></td>
+                                <td><br><br><br><br></td>
+                            </tr>
+                            <tr>
+                                <td colspan="4" style="padding-left: 15px;"><strong
+                                        class="text-underline">{{ $sppd->pejabat_penerbit }}</strong><br>NIP.
+                                    {{ $nip_pejabat }}
+                                </td>
+                            </tr>
+                        </table>
+                    </td>
+                    <td>
+                        <table class="tabel-noborder">
+                            <tr>
+                                <td>
+                                    Telah diperiksa dengan keterangan bahwa perjalanan tersebut diatas benar-benar dilakukan
+                                    atas perintahnya dan semata-mata untuk kepentingan jabatan dalam waktu yang
+                                    sesingkat-singkatnya.
+                                </td>
+                            </tr>
+                        </table>
+                    </td>
+                </tr>
+                <tr>
+                    <td colspan="2">
+                        <strong>V. CATATAN LAIN-LAIN</strong><br>
+                        <br>
+                    </td>
+                </tr>
+                <tr>
+                    <td colspan="2">
+                        <strong>VI. PERHATIAN</strong><br>
+                        Pejabat yang berwenang menerbitkan SPPD, pegawai yang melakukan perjalanan dinas, para pejabat yang
+                        mengesahkan tanggal berangkat/tiba, serta Bendaharawan bertanggung jawab berdasarkan
+                        peraturan-peraturan Keuangan Negara apabila Negara mendapat rugi akibat kesalahan, kealpaan.
+                    </td>
+                </tr>
+            </table>
+
+            <div class="ttd-wrapper">
+                <div class="ttd-box">
+                    Pengguna Anggaran
+                    <br><br><br><br>
+                    <strong class="text-underline">{{ $sppd->pejabat_penerbit }}</strong><br>
+                    {{ $nip_pejabat }}
+                </div>
+                <div style="clear: both;"></div>
+            </div>
+        </div>
+    @endforeach
+
+    {{-- ============================================= --}}
+    {{-- HALAMAN 4: LAPORAN PERJALANAN DINAS (per pegawai) --}}
+    {{-- ============================================= --}}
+    @foreach($sppd->pegawais as $index => $pgw)
+        <div class="container{{ !$loop->last ? ' page-break' : '' }}">
+            <div class="judul-surat">LAPORAN PERJALANAN DINAS</div>
+            <br>
+
+            <table class="table-border">
+                <tr>
+                    <td width="5%" align="center">1</td>
+                    <td width="30%">Dasar</td>
+                    <td>{{ $sppd->dasar_surat }}</td>
+                </tr>
+                <tr>
+                    <td align="center">2</td>
+                    <td>Maksud / Tujuan</td>
+                    <td>{{ $sppd->maksud_tujuan }}</td>
+                </tr>
+                <tr>
+                    <td align="center">3</td>
+                    <td>Waktu Pelaksanaan</td>
+                    <td>{{ \Carbon\Carbon::parse($sppd->tanggal_berangkat)->translatedFormat('l, d F Y') }}</td>
+                </tr>
+                <tr>
+                    <td align="center">4</td>
+                    <td>Tempat Pelaksanaan</td>
+                    <td>{{ $sppd->tempat_tujuan }}</td>
+                </tr>
+                <tr>
+                    <td align="center">5</td>
+                    <td>Hadir Dalam Pertemuan</td>
+                    <td>
+                    </td>
+                </tr>
+                <tr>
+                    <td align="center">6</td>
+                    <td>Petunjuk / Arahan yang diberikan</td>
+                    <td height="50px"></td>
+                </tr>
+                <tr>
+                    <td align="center">7</td>
+                    <td>Masalah / Temuan</td>
+                    <td height="50px"></td>
+                </tr>
+                <tr>
+                    <td align="center">8</td>
+                    <td>Saran / Tindakan</td>
+                    <td height="50px"></td>
+                </tr>
+                <tr>
+                    <td align="center">9</td>
+                    <td>Keterangan Lain-lain</td>
+                    <td></td>
+                </tr>
+            </table>
+
+            <div class="ttd-wrapper">
+                <div class="ttd-box">
+                    {{ $sppd->tempat_terbit }},
+                    {{ \Carbon\Carbon::parse($sppd->tanggal_kembali)->translatedFormat('d F Y') }}<br>
+                    Yang Melaporkan,
+                    <br><br><br><br>
                     <div style="margin-bottom: 20px;">
                         <br><br>
                         <strong class="text-underline">{{ $pgw->nama_pegawai }}</strong><br>
                         NIP. {{ $pgw->nip ?? '-' }}
                     </div>
-                @endforeach
+                </div>
+                <div style="clear: both;"></div>
             </div>
-            <div style="clear: both;"></div>
         </div>
-    </div>
+    @endforeach
 
 </body>
 
