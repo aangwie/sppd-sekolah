@@ -241,24 +241,11 @@
             <tr>
                 <td valign="top">Untuk</td>
                 <td valign="top">:</td>
-                <td>
-                    {{ $sppd->maksud_tujuan }}<br>
-                    <table width="100%">
-                        <tr>
-                            <td width="100">Hari / Tanggal</td>
-                            <td>: {{ $sppd->hari_pelaksanaan ?? '-' }},
-                                {{ \Carbon\Carbon::parse($sppd->tanggal_berangkat)->translatedFormat('d F Y') }}
-                            </td>
-                        </tr>
-                        <tr>
-                            <td>Waktu</td>
-                            <td>: {{ $sppd->waktu_pelaksanaan ?? '08.00 WIB s.d Selesai' }}</td>
-                        </tr>
-                        <tr>
-                            <td>Tempat</td>
-                            <td>: {{ $sppd->tempat_tujuan }}</td>
-                        </tr>
-                    </table>
+                <td style="text-align: justify;">
+                    {{ $sppd->maksud_tujuan }} pada hari {{ $sppd->hari_pelaksanaan ?? '-' }} tanggal
+                    {{ \Carbon\Carbon::parse($sppd->tanggal_berangkat)->translatedFormat('d F Y') }} ke
+                    {{ $sppd->tempat_tujuan }}
+                    pukul {{ $sppd->waktu_pelaksanaan ?? '08.00 WIB s.d Selesai' }}
                 </td>
             </tr>
         </table>
