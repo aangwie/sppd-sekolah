@@ -306,7 +306,7 @@
                 <tr>
                     <td width="5%" align="center">1</td>
                     <td width="40%">Pengguna Anggaran</td>
-                    <td>Kepala Sekolah</td>
+                    <td>{{$sppd->pejabat_penerbit}}</td>
                 </tr>
                 <tr>
                     <td align="center">2</td>
@@ -457,9 +457,12 @@
                     <td>
                         <table class="tabel-noborder">
                             <tr>
-                                <td> Tiba di<br> Pada Tanggal<br> Kepala</td>
-                                <td>:<br>:<br>:</td>
-                                <td><br><br><br></td>
+                                <td> Berangkat dari<br> Ke<br> Pada Tanggal<br> Kepala</td>
+                                <td>:<br>:<br>:<br></td>
+                                <td><br><br><br><br><br><br></td>
+                            </tr>
+                            <tr>
+                                <td>(.......................................)<br>NIP.</td>
                             </tr>
                         </table>
                     </td>
@@ -477,9 +480,12 @@
                     <td>
                         <table class="tabel-noborder">
                             <tr>
-                                <td> Tiba di<br> Pada Tanggal<br> Kepala</td>
-                                <td>:<br>:<br>:</td>
-                                <td><br><br><br></td>
+                                <td> Berangkat dari<br> Ke<br> Pada Tanggal<br> Kepala</td>
+                                <td>:<br>:<br>:<br></td>
+                                <td><br><br><br><br><br><br></td>
+                            </tr>
+                            <tr>
+                                <td>(.......................................)<br>NIP.</td>
                             </tr>
                         </table>
                     </td>
@@ -497,9 +503,12 @@
                     <td>
                         <table class="tabel-noborder">
                             <tr>
-                                <td> Tiba di<br> Pada Tanggal<br> Kepala</td>
-                                <td>:<br>:<br>:</td>
-                                <td><br><br><br></td>
+                                <td> Berangkat dari<br> Ke<br> Pada Tanggal<br> Kepala</td>
+                                <td>:<br>:<br>:<br></td>
+                                <td><br><br><br><br><br><br></td>
+                            </tr>
+                            <tr>
+                                <td>(.......................................)<br>NIP.</td>
                             </tr>
                         </table>
                     </td>
