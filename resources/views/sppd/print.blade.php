@@ -289,7 +289,7 @@
                 </tr>
             </table>
 
-            <div class="text-left-special" style="font-size: 12pt;">
+            <div class="text-left-special" style="font-size: 10pt;">
                 <table class="tabel-noborder">
                     <tr>
                         <td>Lembar ke<br>Kode No<br>Nomor</td>
