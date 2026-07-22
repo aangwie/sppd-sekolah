@@ -51,24 +51,26 @@
                 <table id="sppdTable" class="display w-full text-left text-sm text-gray-600">
                     <thead class="bg-gray-100 text-xs uppercase font-bold text-gray-700">
                         <tr>
-                            <th class="px-6 py-4 border-b border-gray-200">Nomor Surat</th>
-                            <th class="px-6 py-4 border-b border-gray-200">Pegawai Ditugaskan</th>
-                            <th class="px-6 py-4 border-b border-gray-200">Tujuan</th>
-                            <th class="px-6 py-4 border-b border-gray-200">Tanggal</th>
-                            <th class="px-6 py-4 border-b border-gray-200 text-center">Aksi</th>
+                            <th class="px-6 py-4 border-b border-gray-300" style="display:none;">ID</th>
+                            <th class="px-6 py-4 border-b border-gray-300">Nomor Surat</th>
+                            <th class="px-6 py-4 border-b border-gray-300">Pegawai Ditugaskan</th>
+                            <th class="px-6 py-4 border-b border-gray-300">Tujuan</th>
+                            <th class="px-6 py-4 border-b border-gray-300">Tanggal</th>
+                            <th class="px-6 py-4 border-b border-gray-300 text-center">Aksi</th>
                         </tr>
                     </thead>
-                    <tbody class="divide-y divide-gray-100">
+                    <tbody>
                         @forelse($sppds as $sppd)
-                            <tr class="hover:bg-gray-50 transition">
-                                <td class="px-6 py-4 font-bold text-gray-800 align-top">
+                            <tr class="bg-white hover:bg-gray-50 transition">
+                                <td style="display:none;">{{ $sppd->id }}</td>
+                                <td class="px-6 py-4 font-bold text-gray-800 align-top border-b border-gray-200">
                                     {{ $sppd->nomor_surat }}
                                 </td>
 
-                                <td class="px-6 py-4 align-top">
+                                <td class="px-6 py-4 align-top border-b border-gray-200">
                                     <div class="flex flex-col gap-2">
                                         @forelse($sppd->pegawais as $pgw)
-                                            <div class="border-b border-gray-100 last:border-0 pb-1 last:pb-0">
+                                            <div class="pb-1">
                                                 <div class="text-gray-900 font-medium">{{ $pgw->nama_pegawai }}</div>
                                                 <div class="text-xs text-gray-500">NIP: {{ $pgw->nip ?? '-' }}</div>
                                             </div>
@@ -78,14 +80,14 @@
                                     </div>
                                 </td>
 
-                                <td class="px-6 py-4 align-top">
+                                <td class="px-6 py-4 align-top border-b border-gray-200">
                                     <div class="text-gray-900 font-medium">{{ $sppd->tempat_tujuan }}</div>
                                     <div class="text-xs text-gray-500 mt-1 max-w-xs leading-relaxed">
                                         {{ Str::limit($sppd->maksud_tujuan, 50) }}
                                     </div>
                                 </td>
 
-                                <td class="px-6 py-4 align-top whitespace-nowrap">
+                                <td class="px-6 py-4 align-top whitespace-nowrap border-b border-gray-200">
                                     <span
                                         class="bg-blue-50 text-blue-700 px-2.5 py-1 rounded-md text-xs font-semibold border border-blue-100">
                                         {{ \Carbon\Carbon::parse($sppd->tanggal_berangkat)->format('d M') }} -
@@ -96,7 +98,7 @@
                                     </div>
                                 </td>
 
-                                <td class="px-6 py-4 text-center align-top">
+                                <td class="px-6 py-4 text-center align-top border-b border-gray-200">
                                     <div class="flex items-center justify-center space-x-2">
 
                                         <a href="{{ route('sppd.print', $sppd->id) }}" target="_blank"
@@ -220,8 +222,10 @@
                     infoFiltered: "(disaring dari _MAX_ total data)",
                     zeroRecords: "Tidak ada data yang cocok ditemukan"
                 },
+                order: [[0, 'desc']], // Urutkan berdasarkan ID (kolom pertama) descending
                 columnDefs: [
-                    { orderable: false, targets: 4 } // Disable sorting on Action column
+                    { orderable: false, targets: 5 }, // Disable sorting on Action column
+                    { visible: false, targets: 0 } // Sembunyikan kolom ID
                 ]
             });
         });
