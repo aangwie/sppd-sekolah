@@ -47,120 +47,118 @@
                 </div>
             @endif
 
-            <div class="bg-white rounded-lg shadow-md overflow-hidden">
-                <div class="p-4 border-b border-gray-200 flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4">
-                    <div class="text-lg font-semibold text-gray-800">Data Surat Perintah Perjalanan Dinas</div>
-                </div>
-                
-                <div class="overflow-x-auto">
-                    <table id="sppdTable" class="stripe hover row-border order-column text-sm text-left">
-                        <thead>
-                            <tr class="bg-gray-50 text-gray-600 uppercase text-xs leading-normal">
-                                <th class="py-3 px-6 text-left" style="display:none;">ID</th>
-                                <th class="py-3 px-6 text-left">Nomor Surat</th>
-                                <th class="py-3 px-6 text-left">Pegawai Ditugaskan</th>
-                                <th class="py-3 px-6 text-left">Tujuan</th>
-                                <th class="py-3 px-6 text-left">Tanggal</th>
-                                <th class="py-3 px-6 text-center">Aksi</th>
-                            </tr>
-                        </thead>
-                        <tbody class="text-gray-600 text-sm">
-                            @forelse($sppds as $sppd)
-                                <tr class="border-b border-gray-200 hover:bg-gray-50 transition-colors duration-200">
-                                    <td class="py-3 px-6 whitespace-nowrap" style="display:none;">{{ $sppd->id }}</td>
-                                    <td class="py-3 px-6 font-bold text-gray-800 whitespace-nowrap">
-                                        {{ $sppd->nomor_surat }}
-                                    </td>
+            <div class="bg-white rounded-xl shadow border border-gray-200 p-6">
+                <table id="sppdTable" class="display w-full text-left text-sm text-gray-600">
+                    <thead class="bg-gray-100 text-xs uppercase font-bold text-gray-700">
+                        <tr>
+                            <th class="px-6 py-4 border-b border-gray-300" style="display:none;">ID</th>
+                            <th class="px-6 py-4 border-b border-gray-300">Nomor Surat</th>
+                            <th class="px-6 py-4 border-b border-gray-300">Pegawai Ditugaskan</th>
+                            <th class="px-6 py-4 border-b border-gray-300">Tujuan</th>
+                            <th class="px-6 py-4 border-b border-gray-300">Tanggal</th>
+                            <th class="px-6 py-4 border-b border-gray-300 text-center">Aksi</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        @forelse($sppds as $sppd)
+                            <tr class="bg-white hover:bg-gray-50 transition">
+                                <td style="display:none;">{{ $sppd->id }}</td>
+                                <td class="px-6 py-4 font-bold text-gray-800 align-top border-b border-gray-200">
+                                    {{ $sppd->nomor_surat }}
+                                </td>
 
-                                    <td class="py-3 px-6">
-                                        <div class="flex flex-col gap-1">
-                                            @forelse($sppd->pegawais as $pgw)
-                                                <div class="py-1">
-                                                    <div class="text-gray-900 font-medium">{{ $pgw->nama_pegawai }}</div>
-                                                    <div class="text-xs text-gray-500">NIP: {{ $pgw->nip ?? '-' }}</div>
-                                                </div>
-                                            @empty
-                                                <span class="text-red-400 italic text-xs">Data tidak ditemukan</span>
-                                            @endforelse
-                                        </div>
-                                    </td>
+                                <td class="px-6 py-4 align-top border-b border-gray-200">
+                                    <div class="flex flex-col gap-2">
+                                        @forelse($sppd->pegawais as $pgw)
+                                            <div class="pb-1">
+                                                <div class="text-gray-900 font-medium">{{ $pgw->nama_pegawai }}</div>
+                                                <div class="text-xs text-gray-500">NIP: {{ $pgw->nip ?? '-' }}</div>
+                                            </div>
+                                        @empty
+                                            <span class="text-red-400 italic text-xs">Data tidak ditemukan</span>
+                                        @endforelse
+                                    </div>
+                                </td>
 
-                                    <td class="py-3 px-6">
-                                        <div class="text-gray-900 font-medium">{{ $sppd->tempat_tujuan }}</div>
-                                        <div class="text-xs text-gray-500 mt-1 max-w-xs">
-                                            {{ Str::limit($sppd->maksud_tujuan, 50) }}
-                                        </div>
-                                    </td>
+                                <td class="px-6 py-4 align-top border-b border-gray-200">
+                                    <div class="text-gray-900 font-medium">{{ $sppd->tempat_tujuan }}</div>
+                                    <div class="text-xs text-gray-500 mt-1 max-w-xs">
+                                        {{ Str::limit($sppd->maksud_tujuan, 50) }}
+                                    </div>
+                                </td>
 
-                                    <td class="py-3 px-6 whitespace-nowrap">
-                                        <span class="bg-blue-100 text-blue-800 text-xs font-semibold px-2.5 py-0.5 rounded">
-                                            {{ \Carbon\Carbon::parse($sppd->tanggal_berangkat)->format('d M') }} - 
-                                            {{ \Carbon\Carbon::parse($sppd->tanggal_kembali)->format('d M Y') }}
-                                        </span>
-                                        <div class="text-xs text-gray-400 mt-1">
-                                            {{ $sppd->lama_hari }} Hari
-                                        </div>
-                                    </td>
+                                <td class="px-6 py-4 align-top whitespace-nowrap border-b border-gray-200">
+                                    <span class="bg-blue-50 text-blue-700 px-2.5 py-1 rounded-md text-xs font-semibold border border-blue-100">
+                                        {{ \Carbon\Carbon::parse($sppd->tanggal_berangkat)->format('d M') }} -
+                                        {{ \Carbon\Carbon::parse($sppd->tanggal_kembali)->format('d M Y') }}
+                                    </span>
+                                    <div class="text-[10px] text-gray-400 mt-1 text-center">
+                                        {{ $sppd->lama_hari }} Hari
+                                    </div>
+                                </td>
 
-                                    <td class="py-3 px-6 text-center">
-                                        <div class="flex item-center justify-center space-x-1">
+                                <td class="px-6 py-4 text-center align-top border-b border-gray-200">
+                                    <div class="flex items-center justify-center space-x-2">
 
-                                            <a href="{{ route('sppd.print', $sppd->id) }}" target="_blank"
-                                                class="w-8 h-8 mx-1 flex items-center justify-center rounded-full bg-blue-600 text-white hover:bg-blue-700 transition transform hover:scale-110"
-                                                title="Cetak PDF">
-                                                <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                                                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
-                                                        d="M17 17h2a2 2 0 002-2v-4a2 2 0 00-2-2H5a2 2 0 00-2 2v4a2 2 0 002 2h2m2 4h6a2 2 0 002-2v-4a2 2 0 00-2-2H9a2 2 0 00-2 2v4a2 2 0 002 2zm8-12V5a2 2 0 00-2-2H9a2 2 0 00-2 2v4h10z">
-                                                    </path>
-                                                </svg>
-                                            </a>
-
-                                            <a href="{{ route('sppd.edit', $sppd->id) }}"
-                                                class="w-8 h-8 mx-1 flex items-center justify-center rounded-full bg-yellow-500 text-white hover:bg-yellow-600 transition transform hover:scale-110"
-                                                title="Edit Data">
-                                                <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                                                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
-                                                        d="M11 5H6a2 2 0 00-2 2v11a2 2 0 002 2h11a2 2 0 002-2v-5m-1.414-9.414a2 2 0 112.828 2.828L11.828 15H9v-2.828l8.586-8.586z">
-                                                    </path>
-                                                </svg>
-                                            </a>
-
-                                            <form action="{{ route('sppd.destroy', $sppd->id) }}" method="POST"
-                                                onsubmit="return confirm('Apakah Anda yakin ingin menghapus surat ini? Data tidak bisa dikembalikan.')">
-                                                @csrf @method('DELETE')
-                                                <button type="submit"
-                                                    class="w-8 h-8 mx-1 flex items-center justify-center rounded-full bg-red-600 text-white hover:bg-red-700 transition transform hover:scale-110"
-                                                    title="Hapus">
-                                                    <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                                                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
-                                                            d="M19 7l-.867 12.142A2 2 0 0116.138 21H7.862a2 2 0 01-1.995-1.858L5 7m5 4v6m4-6v6m1-10V4a1 1 0 00-1-1h-4a1 1 0 00-1 1v3M4 7h16">
-                                                        </path>
-                                                    </svg>
-                                                </button>
-                                            </form>
-
-                                        </div>
-                                    </td>
-                                </tr>
-                            @empty
-                                <tr>
-                                    <td colspan="6" class="px-6 py-12 text-center">
-                                        <div class="flex flex-col items-center justify-center text-gray-400">
-                                            <svg class="w-16 h-16 mb-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.5"
-                                                    d="M9 12h6m-6 4h6m2 5H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z">
+                                        <a href="{{ route('sppd.print', $sppd->id) }}" target="_blank"
+                                            class="bg-blue-600 text-white p-2 rounded-lg hover:bg-blue-700 shadow-sm transition"
+                                            title="Cetak PDF">
+                                            <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
+                                                    d="M17 17h2a2 2 0 002-2v-4a2 2 0 00-2-2H5a2 2 0 00-2 2v4a2 2 0 002 2h2m2 4h6a2 2 0 002-2v-4a2 2 0 00-2-2H9a2 2 0 00-2 2v4a2 2 0 002 2zm8-12V5a2 2 0 00-2-2H9a2 2 0 00-2 2v4h10z">
                                                 </path>
                                             </svg>
-                                            <p class="text-base font-medium">Belum ada surat perjalanan dinas.</p>
-                                            <a href="{{ route('sppd.create', isset($sekolahContext) ? ['npsn' => $sekolahContext->npsn] : []) }}"
-                                                class="mt-3 text-blue-600 hover:underline text-sm">Buat surat pertama Anda</a>
-                                        </div>
-                                    </td>
-                                </tr>
-                            @endforelse
-                        </tbody>
-                    </table>
-                </div>
+                                        </a>
+
+                                        <a href="{{ route('sppd.edit', $sppd->id) }}"
+                                            class="bg-yellow-500 text-white p-2 rounded-lg hover:bg-yellow-600 shadow-sm transition"
+                                            title="Edit Data">
+                                            <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
+                                                    d="M11 5H6a2 2 0 00-2 2v11a2 2 0 002 2h11a2 2 0 002-2v-5m-1.414-9.414a2 2 0 112.828 2.828L11.828 15H9v-2.828l8.586-8.586z">
+                                                </path>
+                                            </svg>
+                                        </a>
+
+                                        <form action="{{ route('sppd.destroy', $sppd->id) }}" method="POST"
+                                            onsubmit="return confirm('Apakah Anda yakin ingin menghapus surat ini? Data tidak bisa dikembalikan.')">
+                                            @csrf @method('DELETE')
+                                            <button
+                                                class="bg-red-600 text-white p-2 rounded-lg hover:bg-red-700 shadow-sm transition"
+                                                title="Hapus Permanen">
+                                                <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
+                                                        d="M19 7l-.867 12.142A2 2 0 0116.138 21H7.862a2 2 0 01-1.995-1.858L5 7m5 4v6m4-6v6m1-10V4a1 1 0 00-1-1h-4a1 1 0 00-1 1v3M4 7h16">
+                                                    </path>
+                                                </svg>
+                                            </button>
+                                        </form>
+
+                                    </div>
+                                </td>
+                            </tr>
+                        @empty
+                            <tr>
+                                <td colspan="5" class="px-6 py-12 text-center">
+                                    <div class="flex flex-col items-center justify-center text-gray-400">
+                                        <svg class="w-12 h-12 mb-3" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
+                                                d="M9 12h6m-6 4h6m2 5H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z">
+                                            </path>
+                                        </svg>
+                                        <p class="text-sm font-medium">Belum ada surat perjalanan dinas.</p>
+                                        <a href="{{ route('sppd.create', isset($sekolahContext) ? ['npsn' => $sekolahContext->npsn] : []) }}"
+                                            class="mt-2 text-blue-600 hover:underline text-xs">Buat surat pertama Anda</a>
+                                    </div>
+                                </td>
+                            </tr>
+                        @endforelse
+                    </tbody>
+                </table>
+
+                {{-- <div class="px-6 py-4 border-t border-gray-100">
+                    {{ $sppds->links() }}
+                </div> --}}
             </div>
         </main>
     </div>
@@ -169,55 +167,43 @@
     <link rel="stylesheet" href="https://cdn.datatables.net/2.3.8/css/dataTables.tailwindcss.css">
 
     <style>
-        /* Custom styling for DataTables Tailwind */
-        .dt-container {
-            font-family: inherit;
+        /* Memaksa mode terang (light mode) agar selaras dengan desain aplikasi */
+        .dt-container select,
+        .dt-container input {
+            background-color: #ffffff !important;
+            color: #374151 !important;
+            border-color: #d1d5db !important;
         }
-        
-        .dt-container .dt-pagination {
-            padding: 1rem;
+
+        .dt-container select:focus,
+        .dt-container input:focus {
+            border-color: #3b82f6 !important;
+            box-shadow: 0 0 0 1px #3b82f6 !important;
+            outline: none !important;
         }
-        
-        .dt-container .dt-pagination .dt-paging-button {
-            padding: 0.5rem 1rem;
-            margin: 0 2px;
-            border-radius: 0.375rem;
+
+        /* Gaya khusus untuk tombol Pagination bawaan Tailwind */
+        .dt-paging-button {
+            background-color: #ffffff !important;
+            color: #374151 !important;
+            border-color: #d1d5db !important;
         }
-        
-        .dt-container .dt-pagination .dt-paging-button.current {
+
+        .dt-paging-button:hover:not(.current):not(.disabled):not([disabled]) {
+            background-color: #f3f4f6 !important;
+        }
+
+        .dt-paging-button.current {
             background-color: #3b82f6 !important;
-            color: white !important;
+            color: #ffffff !important;
+            border-color: #3b82f6 !important;
+            z-index: 10 !important;
         }
-        
-        .dt-container .dt-length select,
-        .dt-container .dt-search input {
-            border-radius: 0.375rem;
-            border: 1px solid #d1d5db;
-            padding: 0.375rem 0.75rem;
-        }
-        
-        .dt-container .dt-length select:focus,
-        .dt-container .dt-search input:focus {
-            border-color: #3b82f6;
-            box-shadow: 0 0 0 1px #3b82f6;
-            outline: none;
-        }
-        
-        /* Table styling */
-        .table stripe > tbody > tr.odd > * {
-            background-color: #f9fafb;
-        }
-        
-        .table stripe > tbody > tr.even > * {
-            background-color: #ffffff;
-        }
-        
-        .table stripe > tbody > tr.odd:hover > * {
-            background-color: #f3f4f6;
-        }
-        
-        .table stripe > tbody > tr.even:hover > * {
-            background-color: #f9fafb;
+
+        .dt-paging-button.disabled,
+        .dt-paging-button[disabled] {
+            background-color: #f9fafb !important;
+            color: #9ca3af !important;
         }
     </style>
 
@@ -233,18 +219,12 @@
                     info: "Menampilkan _START_ sampai _END_ dari _TOTAL_ data",
                     infoEmpty: "Menampilkan 0 sampai 0 dari 0 data",
                     infoFiltered: "(disaring dari _MAX_ total data)",
-                    zeroRecords: "Tidak ada data yang cocok ditemukan",
-                    paginate: {
-                        first: "Pertama",
-                        last: "Terakhir",
-                        next: "Berikutnya",
-                        previous: "Sebelumnya"
-                    }
+                    zeroRecords: "Tidak ada data yang cocok ditemukan"
                 },
-                order: [[0, 'desc']],
+                order: [[0, 'desc']], // Urutkan berdasarkan ID (kolom pertama) descending
                 columnDefs: [
-                    { orderable: false, targets: 5 },
-                    { visible: false, targets: 0 }
+                    { orderable: false, targets: 5 }, // Disable sorting on Action column
+                    { visible: false, targets: 0 } // Sembunyikan kolom ID
                 ]
             });
         });
