@@ -33,7 +33,7 @@ class SppdController extends Controller
 
         $sppds = Sppd::with('pegawais')
             ->where('npsn_sekolah', $npsn)
-            ->latest()
+            ->orderBy('id', 'desc')
             ->get();
 
         return view('sppd.index', compact('sppds', 'sekolahContext'));
