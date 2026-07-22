@@ -61,9 +61,9 @@
                 </p>
             </div>
 
-            <form action="{{ route('app.update.process') }}" method="POST" onsubmit="return confirm('Yakin ingin melakukan update sistem sekarang?');">
+            <form action="{{ route('app.update.process') }}" method="POST" id="updateForm">
                 @csrf
-                <button type="submit" class="w-full bg-blue-600 hover:bg-blue-700 text-white font-bold py-2.5 rounded-lg shadow-lg transition flex justify-center items-center gap-2">
+                <button type="button" onclick="confirmUpdate()" class="w-full bg-blue-600 hover:bg-blue-700 text-white font-bold py-2.5 rounded-lg shadow-lg transition flex justify-center items-center gap-2">
                     <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                         <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M7 16a4 4 0 01-.88-7.903A5 5 0 1115.9 6L16 6a5 5 0 011 9.9M15 13l-3-3m0 0l-3 3m3-3v12"></path>
                     </svg>
@@ -166,6 +166,25 @@
             @endif
         </div>
     </div>
-
 </div>
+
+<script>
+    function confirmUpdate() {
+        Swal.fire({
+            title: 'Konfirmasi Update',
+            text: 'Aplikasi akan masuk mode maintenance. Yakin ingin melakukan update sekarang?',
+            icon: 'warning',
+            showCancelButton: true,
+            confirmButtonColor: '#2563eb',
+            cancelButtonColor: '#6b7280',
+            confirmButtonText: 'Ya, Update Sekarang',
+            cancelButtonText: 'Batal',
+            reverseButtons: true
+        }).then((result) => {
+            if (result.isConfirmed) {
+                document.getElementById('updateForm').submit();
+            }
+        });
+    }
+</script>
 @endsection
