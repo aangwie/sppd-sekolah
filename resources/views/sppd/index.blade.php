@@ -48,7 +48,7 @@
             @endif
 
             <div class="bg-white rounded-xl shadow border border-gray-200 p-6">
-                <table id="sppdTable" class="display w-full text-left text-sm text-gray-600">
+                <table id="sppdTable" class="w-full text-left text-sm text-gray-600">
                     <thead class="bg-gray-100 text-xs uppercase font-bold text-gray-700">
                         <tr>
                             <th class="px-6 py-4 border-b border-gray-300" style="display:none;">ID</th>
@@ -200,10 +200,26 @@
             z-index: 10 !important;
         }
 
-        .dt-paging-button.disabled,
-        .dt-paging-button[disabled] {
+        .dt-paging-button.disabled, .dt-paging-button[disabled] {
             background-color: #f9fafb !important;
             color: #9ca3af !important;
+        }
+
+        /* Mencegah styling Dark Mode bawaan DataTables merusak header dan isi tabel */
+        table.dataTable thead th,
+        table.dataTable tbody td {
+            color: inherit !important;
+        }
+        
+        /* Memaksa semua baris tabel menjadi putih seragam (Menghapus efek zebra gelap) */
+        table.dataTable tbody tr > * {
+            background-color: #ffffff !important;
+            box-shadow: none !important;
+        }
+        
+        /* Mengembalikan efek hover yang hilang akibat override di atas */
+        table.dataTable tbody tr:hover > * {
+            background-color: #f9fafb !important;
         }
     </style>
 
@@ -213,6 +229,7 @@
     <script>
         $(document).ready(function () {
             $('#sppdTable').DataTable({
+                stripeClasses: [], // Nonaktifkan zebra striping
                 language: {
                     search: "Cari:",
                     lengthMenu: "Tampilkan _MENU_ data",

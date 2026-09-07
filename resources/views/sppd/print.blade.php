@@ -299,7 +299,7 @@
                 </table>
             </div>
 
-            <div class="judul-surat">SURAT PERINTAH PERJALANAN DINAS (SPPD)</div>
+            <!--div class="judul-surat">SURAT PERINTAH PERJALANAN DINAS (SPPD)</div-->
             <br>
 
             <table class="table-border">
@@ -310,8 +310,17 @@
                 </tr>
                 <tr>
                     <td align="center">2</td>
-                    <td>Nama Pegawai yang melaksanakan perjalanan dinas</td>
-                    <td>{{ $pgw->nama_pegawai }}</td>
+                    <td>Nama Pegawai yang melaksanakan perjalanan dinas <br> NIP</td>
+                    <td>
+                        <table class="tabel-noborder" width="100%" cellspacing="0" cellpadding="0">
+                            <tr>
+                                <td>{{ $pgw->nama_pegawai }}</td>
+                            </tr>
+                            <tr>
+                                <td><br>{{ $pgw->nip }}</td>
+                            </tr>
+                        </table>
+                    </td>
                 </tr>
                 <tr>
                     <td align="center">3</td>
@@ -396,10 +405,20 @@
             </table>
             <div class="ttd-wrapper">
                 <div class="ttd-box">
-                    Dikeluarkan di: {{ $sppd->tempat_terbit }}<br>
-                    Pada Tanggal: {{ \Carbon\Carbon::parse($sppd->tanggal_surat)->translatedFormat('d F Y') }}<br>
+                    <table>
+                        <tr>
+                            <td width="20%">Dikeluarkan di</td>
+                            <td width="10%">:</td>
+                            <td width="70%">{{ $sppd->tempat_terbit }}</td>
+                        </tr>
+                        <tr>
+                            <td width="20%">Pada tanggal</td>
+                            <td width="10%">:</td>
+                            <td width="70%">{{ \Carbon\Carbon::parse($sppd->tanggal_surat)->translatedFormat('d F Y') }}</td>
+                        </tr>
+                    </table>
                     <br>
-                    <p>{{ $pejabat }}</p>
+                    <p>{{ $pejabat }}<br/>{{ $sekolah->nama_sekolah }}</p>
                     <br><br><br><br>
                     <strong class="text-underline">{{ $sppd->pejabat_penerbit }}</strong>
                     </br> NIP. {{ $nip_pejabat }}
@@ -450,7 +469,7 @@
                             <tr>
                                 <td>II.</td>
                                 <td> Tiba di<br> Pada Tanggal<br> Kepala<br><br><br></td>
-                                <td>:<br>:<br>:</td>
+                                <td>: {{ $sppd->tempat_tujuan }}<br>: {{ \Carbon\Carbon::parse($sppd->tanggal_berangkat)->translatedFormat('d F Y') }}<br>:</td>
                             </tr>
                         </table>
                     </td>
@@ -458,7 +477,7 @@
                         <table class="tabel-noborder">
                             <tr>
                                 <td> Berangkat dari<br> Ke<br> Pada Tanggal<br> Kepala</td>
-                                <td>:<br>:<br>:<br></td>
+                                <td>: {{ $sppd->tempat_tujuan }}<br>: {{ $sekolah->nama_sekolah }}<br>: {{ \Carbon\Carbon::parse($sppd->tanggal_kembali)->translatedFormat('d F Y') }}<br></td>
                                 <td><br><br><br><br><br><br></td>
                             </tr>
                             <tr>
@@ -572,7 +591,7 @@
 
             <div class="ttd-wrapper">
                 <div class="ttd-box">
-                    Pengguna Anggaran
+                    {{$pejabat}}
                     <br><br><br><br>
                     <strong class="text-underline">{{ $sppd->pejabat_penerbit }}</strong><br>
                     {{ $nip_pejabat }}
@@ -608,32 +627,37 @@
                 </tr>
                 <tr>
                     <td align="center">4</td>
+                    <td>Nama Petugas</td>
+                    <td></td>
+                </tr>
+                <tr>
+                    <td align="center">5</td>
                     <td>Tempat Pelaksanaan</td>
                     <td>{{ $sppd->tempat_tujuan }}</td>
                 </tr>
                 <tr>
-                    <td align="center">5</td>
+                    <td align="center">6</td>
                     <td>Hadir Dalam Pertemuan</td>
                     <td>
                     </td>
                 </tr>
                 <tr>
-                    <td align="center">6</td>
+                    <td align="center">7</td>
                     <td>Petunjuk / Arahan yang diberikan</td>
                     <td height="50px"></td>
                 </tr>
                 <tr>
-                    <td align="center">7</td>
+                    <td align="center">8</td>
                     <td>Masalah / Temuan</td>
                     <td height="50px"></td>
                 </tr>
                 <tr>
-                    <td align="center">8</td>
+                    <td align="center">9</td>
                     <td>Saran / Tindakan</td>
                     <td height="50px"></td>
                 </tr>
                 <tr>
-                    <td align="center">9</td>
+                    <td align="center">10</td>
                     <td>Keterangan Lain-lain</td>
                     <td></td>
                 </tr>
