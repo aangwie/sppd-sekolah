@@ -15,6 +15,7 @@ class Sppd extends Model
         'tanggal_surat' => 'date',
         'tanggal_berangkat' => 'date',
         'tanggal_kembali' => 'date',
+        'tahun_anggaran' => 'integer',
     ];
 
     // Relasi ke Pegawai (Untuk ambil Nama & NIP)

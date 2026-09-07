@@ -26,9 +26,19 @@
     <div class="max-w-5xl mx-auto bg-white rounded-2xl shadow-lg border border-gray-100 overflow-hidden">
 
         <div class="px-8 py-6 border-b border-gray-100 bg-gray-50 flex justify-between items-center">
-            <h2 class="text-lg font-bold text-gray-800">Input Data SPPD Lengkap</h2>
+            <div>
+                <h2 class="text-lg font-bold text-gray-800">Input Data SPPD Lengkap</h2>
+                <div class="flex items-center gap-2 mt-1">
+                    <span class="inline-flex items-center px-2.5 py-1 rounded-md text-xs font-bold bg-blue-100 text-blue-800 border border-blue-200">
+                        Tahun Anggaran {{ $tahunAnggaran }}
+                    </span>
+                    @if(isset($sekolahContext))
+                        <span class="text-xs text-gray-500 font-medium">| {{ $sekolahContext->nama_sekolah }}</span>
+                    @endif
+                </div>
+            </div>
             <a href="{{ route('sppd.index', isset($sekolahContext) ? ['npsn' => $sekolahContext->npsn] : []) }}"
-                class="text-sm text-gray-500 hover:text-blue-600 transition">
+                class="text-sm text-gray-500 hover:text-blue-600 transition font-medium flex items-center gap-1">
                 &larr; Kembali
             </a>
         </div>
@@ -40,35 +50,56 @@
             @endif
 
             <div>
-                <h3 class="text-blue-600 font-bold border-b border-blue-100 pb-2 mb-4">I. Identitas Surat</h3>
+                <h3 class="text-blue-600 font-bold border-b border-blue-100 pb-2 mb-4 flex items-center justify-between">
+                    <span>I. Identitas Surat</span>
+                    <span class="text-xs font-semibold text-gray-500">Tahun Anggaran: <strong class="text-blue-700">{{ $tahunAnggaran }}</strong></span>
+                </h3>
+
                 <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
+                    <div>
+                        <label class="block text-sm font-bold text-gray-700 mb-2">Tahun Anggaran</label>
+                        <div class="flex items-center gap-2">
+                            <input type="number" name="tahun_anggaran" value="{{ old('tahun_anggaran', $tahunAnggaran) }}" required
+                                readonly
+                                class="w-full border-gray-200 bg-gray-100 font-bold text-blue-700 rounded-xl px-4 py-3 border outline-none cursor-not-allowed">
+                            <a href="{{ route('sppd.index', isset($sekolahContext) ? ['npsn' => $sekolahContext->npsn] : []) }}"
+                                title="Pilih tahun anggaran lain"
+                                class="text-xs font-semibold text-blue-600 hover:underline px-3 py-3 rounded-xl border border-blue-200 bg-blue-50 hover:bg-blue-100 transition whitespace-nowrap">
+                                Ubah Tahun
+                            </a>
+                        </div>
+                    </div>
+
                     <div>
                         <label class="block text-sm font-bold text-gray-700 mb-2">Nomor Surat</label>
                         <input type="text" name="nomor_surat"
-                            value="{{ $sekolah->kode_surat . "/ ...  /" . $sekolah->kode_lembaga }}" required
+                            value="{{ old('nomor_surat', $sekolah->kode_surat . "/ ...  /" . $sekolah->kode_lembaga) }}" required
                             class="w-full border-gray-300 rounded-xl px-4 py-3 border focus:ring-2 focus:ring-blue-500 outline-none">
                     </div>
+
                     <div>
                         <label class="block text-sm font-bold text-gray-700 mb-2">Tanggal Surat</label>
                         <input type="date" name="tanggal_surat" value="{{ old('tanggal_surat', date('Y-m-d')) }}" required
                             class="w-full border-gray-300 rounded-xl px-4 py-3 border focus:ring-2 focus:ring-blue-500 outline-none">
                     </div>
+
                     <div>
                         <label class="block text-sm font-bold text-gray-700 mb-2">Tempat Terbit</label>
-                        <input type="text" name="tempat_terbit" placeholder="Misal: Sudimoro" required
+                        <input type="text" name="tempat_terbit" placeholder="Misal: Sudimoro" value="{{ old('tempat_terbit') }}" required
                             class="w-full border-gray-300 rounded-xl px-4 py-3 border focus:ring-2 focus:ring-blue-500 outline-none">
                     </div>
-                    <div>
+
+                    <div class="md:col-span-2">
                         <label class="block text-sm font-bold text-gray-700 mb-2">Pejabat Penandatangan</label>
                         <select name="pejabat_penerbit" required
                             class="w-full border-gray-300 rounded-xl px-4 py-3 border focus:ring-2 focus:ring-blue-500 outline-none bg-white">
                             <option value="" disabled selected>-- Pilih Pejabat --</option>
                             @foreach($pejabats as $pejabat)
-                                <option value="{{ $pejabat->nama_pegawai }}">
+                                <option value="{{ $pejabat->nama_pegawai }}" {{ old('pejabat_penerbit') == $pejabat->nama_pegawai ? 'selected' : '' }}>
                                     {{ $pejabat->nama_pegawai }} ({{ $pejabat->jabatan->nama_jabatan ?? '-' }})
                                 </option>
                             @endforeach
-                            <option value="an. Kepala Sekolah">an. Kepala Sekolah</option>
+                            <option value="an. Kepala Sekolah" {{ old('pejabat_penerbit') == 'an. Kepala Sekolah' ? 'selected' : '' }}>an. Kepala Sekolah</option>
                         </select>
                     </div>
                 </div>
@@ -80,7 +111,7 @@
                     <label class="block text-sm font-bold text-gray-700 mb-2">Pilih Pegawai (Bisa Lebih dari Satu)</label>
                     <select name="pegawai_ids[]" class="select2-pegawai w-full" multiple="multiple" required>
                         @foreach($pegawais as $pegawai)
-                            <option value="{{ $pegawai->id }}">
+                            <option value="{{ $pegawai->id }}" {{ (is_array(old('pegawai_ids')) && in_array($pegawai->id, old('pegawai_ids'))) ? 'selected' : '' }}>
                                 {{ $pegawai->nama_pegawai }} (NIP: {{ $pegawai->nip }})
                             </option>
                         @endforeach
@@ -90,18 +121,55 @@
 
             <div>
                 <h3 class="text-blue-600 font-bold border-b border-blue-100 pb-2 mb-4">III. Dasar & Tujuan</h3>
+                
+                {{-- Preview Dasar Hukum Otomatis Berdasarkan Tahun Anggaran --}}
+                <div class="bg-blue-50/80 border border-blue-200 rounded-xl p-4 mb-4">
+                    <div class="flex items-center justify-between mb-2">
+                        <span class="text-xs font-bold text-blue-800 uppercase tracking-wider flex items-center gap-1.5">
+                            <svg class="w-4 h-4 text-blue-600" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12h6m-6 4h6m2 5H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z"></path>
+                            </svg>
+                            Dasar Hukum Otomatis (Tahun Anggaran {{ $tahunAnggaran }}):
+                        </span>
+                        <a href="{{ route('dasar_hukum.index', ['tahun' => $tahunAnggaran, 'npsn' => $sekolah->npsn]) }}" target="_blank"
+                            class="text-xs text-blue-600 hover:text-blue-800 hover:underline font-semibold flex items-center gap-1">
+                            <span>Kelola Dasar Hukum</span>
+                            <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M10 6H6a2 2 0 00-2 2v10a2 2 0 002 2h10a2 2 0 002-2v-4M14 4h6m0 0v6m0-6L10 14"></path></svg>
+                        </a>
+                    </div>
+
+                    @if(!empty($dasarHukumList))
+                        <ol class="list-decimal list-inside text-xs text-blue-900 space-y-1.5 bg-white/80 rounded-lg p-3 border border-blue-100">
+                            @foreach($dasarHukumList as $item)
+                                <li class="leading-relaxed">{{ $item }}</li>
+                            @endforeach
+                        </ol>
+                        <p class="text-[11px] text-gray-500 mt-2 italic">
+                            * Dasar hukum di atas akan otomatis tercetak di surat tugas. Tambahkan dasar surat spesifik pada isian di bawah.
+                        </p>
+                    @else
+                        <div class="bg-amber-50 border border-amber-200 rounded-lg p-3 text-xs text-amber-800 flex items-start gap-2">
+                            <svg class="w-4 h-4 text-amber-500 flex-shrink-0 mt-0.5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 9v2m0 4h.01m-6.938 4h13.856c1.54 0 2.502-1.667 1.732-3L13.732 4c-.77-1.333-2.694-1.333-3.464 0L3.34 16c-.77 1.333.192 3 1.732 3z"></path></svg>
+                            <div>
+                                <p class="font-semibold">Belum ada Dasar Hukum untuk Tahun Anggaran {{ $tahunAnggaran }}.</p>
+                                <p class="mt-0.5 text-gray-600">Surat akan hanya menggunakan Dasar Surat spesifik di bawah, atau Anda dapat mengatur dasar hukum terlebih dahulu.</p>
+                            </div>
+                        </div>
+                    @endif
+                </div>
+
                 <div class="grid grid-cols-1 gap-6">
                     <div>
-                        <label class="block text-sm font-bold text-gray-700 mb-2">Dasar Surat</label>
+                        <label class="block text-sm font-bold text-gray-700 mb-2">Dasar Surat (Spesifik/Surat Undangan)</label>
                         <textarea name="dasar_surat" rows="2" required
                             class="w-full border-gray-300 rounded-xl px-4 py-3 border focus:ring-2 focus:ring-blue-500 outline-none"
-                            placeholder="Contoh: Undangan Dinas Pendidikan Nomor... atau DPA Sekolah Tahun 2025"></textarea>
+                            placeholder="Contoh: Undangan Dinas Pendidikan Nomor... atau DPA Sekolah">{{ old('dasar_surat') }}</textarea>
                     </div>
                     <div>
                         <label class="block text-sm font-bold text-gray-700 mb-2">Maksud / Tujuan Perjalanan</label>
                         <textarea name="maksud_tujuan" rows="2" required
                             class="w-full border-gray-300 rounded-xl px-4 py-3 border focus:ring-2 focus:ring-blue-500 outline-none"
-                            placeholder="Contoh: Mengikuti Bimtek Dapodik..."></textarea>
+                            placeholder="Contoh: Mengikuti Bimtek Dapodik...">{{ old('maksud_tujuan') }}</textarea>
                     </div>
                 </div>
             </div>
@@ -117,29 +185,29 @@
                     </div>
                     <div>
                         <label class="block text-sm font-bold text-gray-700 mb-2">Tempat Tujuan (Kota/Lokasi)</label>
-                        <input type="text" name="tempat_tujuan" required
+                        <input type="text" name="tempat_tujuan" value="{{ old('tempat_tujuan') }}" required
                             class="w-full border-gray-300 rounded-xl px-4 py-3 border focus:ring-2 focus:ring-blue-500 outline-none">
                     </div>
 
                     <div>
                         <label class="block text-sm font-bold text-gray-700 mb-2">Hari Pelaksanaan</label>
-                        <input type="text" name="hari_pelaksanaan" placeholder="Contoh: Senin s.d Rabu" required
+                        <input type="text" name="hari_pelaksanaan" placeholder="Contoh: Senin s.d Rabu" value="{{ old('hari_pelaksanaan') }}" required
                             class="w-full border-gray-300 rounded-xl px-4 py-3 border focus:ring-2 focus:ring-blue-500 outline-none">
                     </div>
                     <div>
                         <label class="block text-sm font-bold text-gray-700 mb-2">Waktu Pelaksanaan</label>
-                        <input type="text" name="waktu_pelaksanaan" placeholder="Contoh: 08.00 WIB - Selesai" required
+                        <input type="text" name="waktu_pelaksanaan" placeholder="Contoh: 08.00 WIB - Selesai" value="{{ old('waktu_pelaksanaan') }}" required
                             class="w-full border-gray-300 rounded-xl px-4 py-3 border focus:ring-2 focus:ring-blue-500 outline-none">
                     </div>
 
                     <div>
                         <label class="block text-sm font-bold text-blue-800 mb-2">Tanggal Berangkat</label>
-                        <input type="date" name="tanggal_berangkat" required
+                        <input type="date" name="tanggal_berangkat" value="{{ old('tanggal_berangkat') }}" required
                             class="w-full border-blue-200 bg-blue-50 rounded-xl px-4 py-3 border focus:ring-2 focus:ring-blue-500 outline-none">
                     </div>
                     <div>
                         <label class="block text-sm font-bold text-blue-800 mb-2">Tanggal Kembali</label>
-                        <input type="date" name="tanggal_kembali" required
+                        <input type="date" name="tanggal_kembali" value="{{ old('tanggal_kembali') }}" required
                             class="w-full border-blue-200 bg-blue-50 rounded-xl px-4 py-3 border focus:ring-2 focus:ring-blue-500 outline-none">
                     </div>
                 </div>
@@ -152,26 +220,26 @@
                         <label class="block text-sm font-bold text-gray-700 mb-2">Jenis Kendaraan</label>
                         <select name="jenis_kendaraan" required
                             class="w-full border-gray-300 rounded-xl px-4 py-3 border focus:ring-2 focus:ring-blue-500 outline-none bg-white">
-                            <option value="Kendaraan Dinas">Kendaraan Dinas</option>
-                            <option value="Kendaraan Umum">Kendaraan Umum</option>
-                            <option value="Kendaraan Pribadi">Kendaraan Pribadi</option>
+                            <option value="Kendaraan Dinas" {{ old('jenis_kendaraan') == 'Kendaraan Dinas' ? 'selected' : '' }}>Kendaraan Dinas</option>
+                            <option value="Kendaraan Umum" {{ old('jenis_kendaraan') == 'Kendaraan Umum' ? 'selected' : '' }}>Kendaraan Umum</option>
+                            <option value="Kendaraan Pribadi" {{ old('jenis_kendaraan', 'Kendaraan Pribadi') == 'Kendaraan Pribadi' ? 'selected' : '' }}>Kendaraan Pribadi</option>
                         </select>
                     </div>
                     <div>
                         <label class="block text-sm font-bold text-gray-700 mb-2">Kode Rekening (Akun)</label>
-                        <input type="text" name="kode_rekening" placeholder="Contoh: 5.1.02..."
+                        <input type="text" name="kode_rekening" placeholder="Contoh: 5.1.02..." value="{{ old('kode_rekening') }}"
                             class="w-full border-gray-300 rounded-xl px-4 py-3 border focus:ring-2 focus:ring-blue-500 outline-none">
                     </div>
                     <div>
                         <label class="block text-sm font-bold text-gray-700 mb-2">Instansi Tujuan (Detail)</label>
-                        <input type="text" name="instansi_tujuan" placeholder="Nama Dinas/Hotel/Gedung"
+                        <input type="text" name="instansi_tujuan" placeholder="Nama Dinas/Hotel/Gedung" value="{{ old('instansi_tujuan') }}"
                             class="w-full border-gray-300 rounded-xl px-4 py-3 border focus:ring-2 focus:ring-blue-500 outline-none">
                     </div>
                 </div>
                 <div class="mt-4">
                     <label class="block text-sm font-bold text-gray-700 mb-2">Keterangan Tambahan (Opsional)</label>
                     <textarea name="keterangan" rows="2"
-                        class="w-full border-gray-300 rounded-xl px-4 py-3 border focus:ring-2 focus:ring-blue-500 outline-none"></textarea>
+                        class="w-full border-gray-300 rounded-xl px-4 py-3 border focus:ring-2 focus:ring-blue-500 outline-none">{{ old('keterangan') }}</textarea>
                 </div>
             </div>
 
@@ -179,7 +247,7 @@
                 <a href="{{ route('sppd.index', isset($sekolahContext) ? ['npsn' => $sekolahContext->npsn] : []) }}"
                     class="px-6 py-3 bg-gray-200 text-gray-700 font-bold rounded-xl hover:bg-gray-300 transition">Batal</a>
                 <button type="submit"
-                    class="px-8 py-3 bg-blue-600 text-white font-bold rounded-xl shadow-lg hover:bg-blue-700 transition transform hover:-translate-y-1">
+                    class="px-8 py-3 bg-blue-600 text-white font-bold rounded-xl shadow-lg hover:bg-blue-700 transition transform hover:-translate-y-0.5">
                     Simpan Data SPPD
                 </button>
             </div>

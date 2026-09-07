@@ -179,7 +179,7 @@
                 <td>
                     <table class="tabel-noborder">
                         @php
-                            $defaultDasar = $sekolah->dasar_hukum ?? [];
+                            $defaultDasar = $defaultDasar ?? ($sekolah->dasar_hukum ?? []);
                         @endphp
 
                         @foreach($defaultDasar as $index => $dasar)

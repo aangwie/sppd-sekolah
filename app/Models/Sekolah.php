@@ -21,4 +21,14 @@ class Sekolah extends Model
     protected $casts = [
         'dasar_hukum' => 'array',
     ];
+
+    public function dasarHukums()
+    {
+        return $this->hasMany(DasarHukum::class, 'npsn', 'npsn');
+    }
+
+    public function getDasarHukumByTahun($tahun)
+    {
+        return $this->dasarHukums()->where('tahun_anggaran', $tahun)->first();
+    }
 }

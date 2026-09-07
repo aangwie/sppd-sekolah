@@ -7,6 +7,7 @@ use App\Models\Sppd;
 use App\Models\Pegawai;
 use App\Models\Sekolah;
 use App\Models\Pemda;
+use App\Models\DasarHukum;
 use Illuminate\Support\Facades\Auth;
 use Barryvdh\DomPDF\Facade\Pdf;
 use Carbon\Carbon;
@@ -36,7 +37,11 @@ class SppdController extends Controller
             ->orderBy('id', 'desc')
             ->get();
 
-        return view('sppd.index', compact('sppds', 'sekolahContext'));
+        // Rentang 10 tahun ke belakang untuk modal pemilihan tahun anggaran
+        $currentYear = (int) date('Y');
+        $tahunList = range($currentYear, $currentYear - 9);
+
+        return view('sppd.index', compact('sppds', 'sekolahContext', 'tahunList'));
     }
 
     /**
@@ -71,7 +76,37 @@ class SppdController extends Controller
 
         $sekolah = Sekolah::where('npsn', $npsn)->first();
 
-        return view('sppd.create', compact('pegawais', 'pejabats', 'sekolah', 'sekolahContext'));
+        // Rentang 10 tahun ke belakang
+        $currentYear = (int) date('Y');
+        $tahunList = range($currentYear, $currentYear - 9);
+
+        // Ambil tahun anggaran dari request atau default tahun sekarang
+        $tahunAnggaran = (int) ($request->get('tahun_anggaran') ?? $currentYear);
+        if (!in_array($tahunAnggaran, $tahunList)) {
+            $tahunAnggaran = $currentYear;
+        }
+
+        // Ambil Dasar Hukum yang berlaku untuk tahun anggaran tersebut
+        $dasarHukumRecord = DasarHukum::where('npsn', $npsn)
+            ->where('tahun_anggaran', $tahunAnggaran)
+            ->first();
+
+        $dasarHukumList = [];
+        if ($dasarHukumRecord && !empty($dasarHukumRecord->dasar_hukum)) {
+            $dasarHukumList = $dasarHukumRecord->dasar_hukum;
+        } elseif ($tahunAnggaran === $currentYear && $sekolah && !empty($sekolah->dasar_hukum)) {
+            $dasarHukumList = $sekolah->dasar_hukum;
+        }
+
+        return view('sppd.create', compact(
+            'pegawais',
+            'pejabats',
+            'sekolah',
+            'sekolahContext',
+            'tahunAnggaran',
+            'tahunList',
+            'dasarHukumList'
+        ));
     }
 
     /**
@@ -85,6 +120,7 @@ class SppdController extends Controller
         $request->validate([
             // Identitas Surat
             'nomor_surat' => 'required|string|max:255',
+            'tahun_anggaran' => 'required|integer|digits:4',
             'tanggal_surat' => 'required|date',
             'tempat_terbit' => 'required|string|max:255',
             'pejabat_penerbit' => 'required|string|max:255',
@@ -129,6 +165,7 @@ class SppdController extends Controller
 
         $data['lama_hari'] = $lama_hari;
         $data['status'] = 'Baru';
+        $data['tahun_anggaran'] = (int) $request->tahun_anggaran;
 
         // PENTING: Mengisi 'pegawai_id' (single) untuk memenuhi syarat database (Not Null)
         // Kita ambil pegawai pertama dari pilihan sebagai perwakilan di tabel utama
@@ -171,6 +208,8 @@ class SppdController extends Controller
             $sekolahContext = Sekolah::where('npsn', $npsn)->first();
         }
 
+        $sekolah = Sekolah::where('npsn', $npsn)->first();
+
         $pegawais = Pegawai::where('npsn_sekolah', $npsn)->get();
 
         $pejabats = Pegawai::where('npsn_sekolah', $npsn)
@@ -182,7 +221,35 @@ class SppdController extends Controller
             $pejabats = $pegawais;
         }
 
-        return view('sppd.edit', compact('sppd', 'pegawais', 'pejabats', 'sekolahContext'));
+        // Rentang 10 tahun ke belakang
+        $currentYear = (int) date('Y');
+        $tahunList = range($currentYear, $currentYear - 9);
+
+        // Tahun anggaran SPPD (fallback ke tahun tanggal_surat jika null)
+        $tahunAnggaran = $sppd->tahun_anggaran ?? (int) Carbon::parse($sppd->tanggal_surat)->year;
+
+        // Ambil Dasar Hukum untuk tahun anggaran tersebut
+        $dasarHukumRecord = DasarHukum::where('npsn', $npsn)
+            ->where('tahun_anggaran', $tahunAnggaran)
+            ->first();
+
+        $dasarHukumList = [];
+        if ($dasarHukumRecord && !empty($dasarHukumRecord->dasar_hukum)) {
+            $dasarHukumList = $dasarHukumRecord->dasar_hukum;
+        } elseif ($sekolah && !empty($sekolah->dasar_hukum)) {
+            $dasarHukumList = $sekolah->dasar_hukum;
+        }
+
+        return view('sppd.edit', compact(
+            'sppd',
+            'pegawais',
+            'pejabats',
+            'sekolah',
+            'sekolahContext',
+            'tahunAnggaran',
+            'tahunList',
+            'dasarHukumList'
+        ));
     }
 
     /**
@@ -195,6 +262,7 @@ class SppdController extends Controller
         // 1. VALIDASI ULANG
         $request->validate([
             'nomor_surat' => 'required|string|max:255',
+            'tahun_anggaran' => 'required|integer|digits:4',
             'tanggal_surat' => 'required|date',
             'tempat_terbit' => 'required|string|max:255',
             'pejabat_penerbit' => 'required|string|max:255',
@@ -227,6 +295,7 @@ class SppdController extends Controller
 
         $data = $request->except(['pegawai_ids', '_token', '_method']);
         $data['lama_hari'] = $lama_hari;
+        $data['tahun_anggaran'] = (int) $request->tahun_anggaran;
 
         // Update perwakilan pegawai_id di tabel utama
         $data['pegawai_id'] = $request->pegawai_ids[0];
@@ -306,9 +375,30 @@ class SppdController extends Controller
         $pejabat = $data_pejabat ? ($data_pejabat->jabatan->nama_jabatan ?? 'Kepala Sekolah') : 'Kepala Sekolah';
         $nip_pejabat = $data_pejabat ? $data_pejabat->nip : '-';
 
+        // Logic Dasar Hukum berdasarkan Tahun Anggaran SPPD
+        $tahunAnggaran = $sppd->tahun_anggaran ?? (int) Carbon::parse($sppd->tanggal_surat)->year;
+        $dasarHukumRecord = DasarHukum::where('npsn', $npsn)
+            ->where('tahun_anggaran', $tahunAnggaran)
+            ->first();
+
+        $defaultDasar = [];
+        if ($dasarHukumRecord && !empty($dasarHukumRecord->dasar_hukum)) {
+            $defaultDasar = $dasarHukumRecord->dasar_hukum;
+        } elseif ($sekolah && !empty($sekolah->dasar_hukum)) {
+            $defaultDasar = $sekolah->dasar_hukum;
+        }
+
         Carbon::setLocale('id');
 
-        $pdf = Pdf::loadView('sppd.print', compact('sppd', 'sekolah', 'pemda', 'pejabat', 'nip_pejabat', 'logo_base64'));
+        $pdf = Pdf::loadView('sppd.print', compact(
+            'sppd',
+            'sekolah',
+            'pemda',
+            'pejabat',
+            'nip_pejabat',
+            'logo_base64',
+            'defaultDasar'
+        ));
 
         $customPaper = array(0, 0, 609.4488, 935.433); // F4
         $pdf->setPaper($customPaper, 'portrait');

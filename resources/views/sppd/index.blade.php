@@ -5,7 +5,7 @@
 
 @section('content')
 
-    <div class="flex-1 flex flex-col overflow-hidden">
+    <div class="flex-1 flex flex-col overflow-hidden" x-data="{ openYearModal: false }">
         <header
             class="bg-white border-b border-gray-200 px-6 py-4 flex flex-col sm:flex-row justify-between items-center gap-4">
             <div>
@@ -25,15 +25,93 @@
                     </a>
                 @endif
 
-                <a href="{{ route('sppd.create', isset($sekolahContext) ? ['npsn' => $sekolahContext->npsn] : []) }}"
+                <button type="button" @click="openYearModal = true"
                     class="bg-blue-600 hover:bg-blue-700 text-white px-4 py-2 rounded-lg font-medium shadow flex items-center transition transform hover:-translate-y-0.5">
                     <svg class="w-4 h-4 mr-2" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                         <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 4v16m8-8H4"></path>
                     </svg>
                     Buat Surat Baru
-                </a>
+                </button>
             </div>
         </header>
+
+        <!-- Modal Pilih Tahun Anggaran SPPD -->
+        <div x-show="openYearModal" 
+            x-cloak
+            x-transition:enter="transition ease-out duration-200"
+            x-transition:enter-start="opacity-0"
+            x-transition:enter-end="opacity-100"
+            x-transition:leave="transition ease-in duration-150"
+            x-transition:leave-start="opacity-100"
+            x-transition:leave-end="opacity-0"
+            class="fixed inset-0 z-50 overflow-y-auto bg-slate-900/60 backdrop-blur-sm flex items-center justify-center p-4">
+            
+            <div @click.away="openYearModal = false"
+                x-transition:enter="transition ease-out duration-200"
+                x-transition:enter-start="opacity-0 scale-95 -translate-y-2"
+                x-transition:enter-end="opacity-100 scale-100 translate-y-0"
+                x-transition:leave="transition ease-in duration-150"
+                x-transition:leave-start="opacity-100 scale-100 translate-y-0"
+                x-transition:leave-end="opacity-0 scale-95 -translate-y-2"
+                class="bg-white rounded-2xl shadow-2xl max-w-md w-full overflow-hidden border border-gray-100">
+                
+                <div class="bg-gradient-to-r from-blue-600 to-indigo-700 px-6 py-5 text-white">
+                    <div class="flex items-center justify-between">
+                        <div class="flex items-center gap-3">
+                            <div class="p-2 bg-white/10 rounded-xl">
+                                <svg class="w-6 h-6 text-white" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M8 7V3m8 4V3m-9 8h10M5 21h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v12a2 2 0 002 2z"></path>
+                                </svg>
+                            </div>
+                            <div>
+                                <h3 class="text-lg font-bold">Pilih Tahun Anggaran</h3>
+                                <p class="text-xs text-blue-100">Tetapkan dasar hukum untuk SPPD ini</p>
+                            </div>
+                        </div>
+                        <button type="button" @click="openYearModal = false" class="text-blue-200 hover:text-white transition">
+                            <svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12"></path>
+                            </svg>
+                        </button>
+                    </div>
+                </div>
+
+                <form action="{{ route('sppd.create') }}" method="GET" class="p-6">
+                    @if(isset($sekolahContext))
+                        <input type="hidden" name="npsn" value="{{ $sekolahContext->npsn }}">
+                    @endif
+
+                    <div class="mb-5">
+                        <label class="block text-sm font-bold text-gray-700 mb-2">Tahun Anggaran Surat</label>
+                        <select name="tahun_anggaran" required
+                            class="w-full border border-gray-300 rounded-xl px-4 py-3 font-semibold text-gray-800 bg-gray-50 focus:ring-2 focus:ring-blue-500 focus:bg-white focus:outline-none transition">
+                            @foreach($tahunList as $thn)
+                                <option value="{{ $thn }}" {{ $thn == date('Y') ? 'selected' : '' }}>
+                                    Tahun Anggaran {{ $thn }} {{ $thn == date('Y') ? '(Tahun Berjalan)' : '' }}
+                                </option>
+                            @endforeach
+                        </select>
+                        <p class="text-xs text-gray-500 mt-2 leading-relaxed">
+                            Dasar Hukum pada SPT & SPPD akan otomatis mengikuti data yang telah diatur pada Tahun Anggaran tersebut.
+                        </p>
+                    </div>
+
+                    <div class="flex justify-end gap-3 pt-4 border-t border-gray-100">
+                        <button type="button" @click="openYearModal = false"
+                            class="px-5 py-2.5 rounded-xl border border-gray-300 text-gray-700 hover:bg-gray-100 font-semibold text-sm transition">
+                            Batal
+                        </button>
+                        <button type="submit"
+                            class="px-5 py-2.5 rounded-xl bg-blue-600 hover:bg-blue-700 text-white font-semibold text-sm shadow-md hover:shadow-lg transition flex items-center gap-1.5">
+                            <span>Lanjutkan</span>
+                            <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M14 5l7 7m0 0l-7 7m7-7H3"></path>
+                            </svg>
+                        </button>
+                    </div>
+                </form>
+            </div>
+        </div>
 
         <main class="flex-1 overflow-x-hidden overflow-y-auto bg-gray-50 p-6">
 
@@ -64,7 +142,12 @@
                             <tr class="bg-white hover:bg-gray-50 transition">
                                 <td style="display:none;">{{ $sppd->id }}</td>
                                 <td class="px-6 py-4 font-bold text-gray-800 align-top border-b border-gray-200">
-                                    {{ $sppd->nomor_surat }}
+                                    <div>{{ $sppd->nomor_surat }}</div>
+                                    <div class="mt-1">
+                                        <span class="inline-flex items-center px-2 py-0.5 rounded text-[11px] font-semibold bg-indigo-50 text-indigo-700 border border-indigo-100">
+                                            TA {{ $sppd->tahun_anggaran ?? \Carbon\Carbon::parse($sppd->tanggal_surat)->year }}
+                                        </span>
+                                    </div>
                                 </td>
 
                                 <td class="px-6 py-4 align-top border-b border-gray-200">
@@ -147,18 +230,14 @@
                                             </path>
                                         </svg>
                                         <p class="text-sm font-medium">Belum ada surat perjalanan dinas.</p>
-                                        <a href="{{ route('sppd.create', isset($sekolahContext) ? ['npsn' => $sekolahContext->npsn] : []) }}"
-                                            class="mt-2 text-blue-600 hover:underline text-xs">Buat surat pertama Anda</a>
+                                        <button type="button" @click="openYearModal = true"
+                                            class="mt-2 text-blue-600 hover:underline text-xs">Buat surat pertama Anda</button>
                                     </div>
                                 </td>
                             </tr>
                         @endforelse
                     </tbody>
                 </table>
-
-                {{-- <div class="px-6 py-4 border-t border-gray-100">
-                    {{ $sppds->links() }}
-                </div> --}}
             </div>
         </main>
     </div>
