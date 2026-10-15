@@ -82,6 +82,22 @@
             vertical-align: top;
         }
 
+        /* Laporan Perjalanan Dinas: hanya garis horizontal putus-putus */
+        .table-laporan {
+            border: none;
+            border-top: 1px dashed #000;
+            border-bottom: 1px dashed #000;
+        }
+
+        .table-laporan td {
+            border: none;
+            border-bottom: 1px dashed #000;
+        }
+
+        .table-laporan tr:last-child td {
+            border-bottom: none;
+        }
+
         .tabel-noborder th,
         .tabel-noborder td {
             border: none;
@@ -437,104 +453,174 @@
                 <tr>
                     <td width="50%"></td>
                     <td width="50%">
-                        <table class="tabel-noborder">
+                        <table class="tabel-noborder" width="100%" style="font-size: 12px;">
                             <tr>
-                                <td>Berangkat dari</td>
-                                <td>:</td>
-                                <td>{{ $sppd->asal_keberangkatan }}</td>
+                                <td width="110" style="vertical-align: top;">Berangkat dari <br>(Tempat Kedudukan)</td>
+                                <td width="10" style="vertical-align: top;">:</td>
+                                <td style="vertical-align: top; text-align: left;">{{ $sppd->asal_keberangkatan }}</td>
                             </tr>
                             <tr>
-                                <td>Ke</td>
+                                <td style="vertical-align: top;">Pada Tanggal</td>
+                                <td style="vertical-align: top;">:</td>
+                                <td style="vertical-align: top; text-align: left;">{{ \Carbon\Carbon::parse($sppd->tanggal_berangkat)->translatedFormat('d F Y') }}</td>
+                            </tr>
+                            <tr>
+                                <td style="vertical-align: top;">{{ $pejabat }} <br><br><br><strong
+                                        class="text-underline">{{ $sppd->pejabat_penerbit }}</strong><br>
+                                    NIP. {{ $nip_pejabat }}</td>
+                                <td style="vertical-align: top;">:</td>
+                                <td style="vertical-align: top; text-align: left;"></td>
+                            </tr>
+                        </table>
+                    </td>
+                </tr>
+                <tr>
+                    <td>
+                        <table class="tabel-noborder" style="font-size: 12px;">
+                            <tr>
+                                <td>II.</td>
+                                <td>Tiba di</td>
                                 <td>:</td>
                                 <td>{{ $sppd->tempat_tujuan }}</td>
                             </tr>
                             <tr>
+                                <td></td>
                                 <td>Pada Tanggal</td>
                                 <td>:</td>
                                 <td>{{ \Carbon\Carbon::parse($sppd->tanggal_berangkat)->translatedFormat('d F Y') }}</td>
                             </tr>
                             <tr>
-                                <td>{{ $pejabat }}</td>
+                                <td></td>
+                                <td>Kepala<br><br><br><br>(.......................................)<br>NIP.</td>
                                 <td>:</td>
-                                <td>{{ $sekolah->nama_sekolah }}<br><br><br><strong
-                                        class="text-underline">{{ $sppd->pejabat_penerbit }}</strong><br>
-                                    NIP. {{ $nip_pejabat }}</td>
+                                <td></td>
+                            </tr>
+                        </table>
+                    </td>
+                    <td>
+                        <table class="tabel-noborder" style="font-size: 12px;">
+                            <tr>
+                                <td>Berangkat Dari</td>
+                                <td>:</td>
+                                <td>{{ $sppd->tempat_tujuan }}</td>
+                            </tr>
+                            <tr>
+                                <td>Ke</td>
+                                <td>:</td>
+                                <td>{{ $sekolah->nama_sekolah }}</td>
+                            </tr>
+                            <tr>
+                                <td>Pada Tanggal</td>
+                                <td>:</td>
+                                <td>{{ \Carbon\Carbon::parse($sppd->tanggal_kembali)->translatedFormat('d F Y') }}</td>
+                            </tr>
+                            <tr>
+                                <td>Kepala<br><br><br>(.......................................)<br>NIP.</td>
+                                <td>:</td>
+                                <td></td>
                             </tr>
                         </table>
                     </td>
                 </tr>
                 <tr>
                     <td>
-                        <table class="tabel-noborder">
-                            <tr>
-                                <td>II.</td>
-                                <td> Tiba di<br> Pada Tanggal<br> Kepala<br><br><br></td>
-                                <td>: {{ $sppd->tempat_tujuan }}<br>: {{ \Carbon\Carbon::parse($sppd->tanggal_berangkat)->translatedFormat('d F Y') }}<br>:</td>
-                            </tr>
-                        </table>
-                    </td>
-                    <td>
-                        <table class="tabel-noborder">
-                            <tr>
-                                <td> Berangkat dari<br> Ke<br> Pada Tanggal<br> Kepala</td>
-                                <td>: {{ $sppd->tempat_tujuan }}<br>: {{ $sekolah->nama_sekolah }}<br>: {{ \Carbon\Carbon::parse($sppd->tanggal_kembali)->translatedFormat('d F Y') }}<br></td>
-                                <td><br><br><br><br><br><br></td>
-                            </tr>
-                            <tr>
-                                <td>(.......................................)<br>NIP.</td>
-                            </tr>
-                        </table>
-                    </td>
-                </tr>
-                <tr>
-                    <td>
-                        <table class="tabel-noborder">
+                        <table class="tabel-noborder" style="font-size: 12px;">
                             <tr>
                                 <td>III.</td>
-                                <td> Tiba di<br> Pada Tanggal<br> Kepala<br><br><br></td>
-                                <td>:<br>:<br>:</td>
+                                <td>Tiba di</td>
+                                <td>:</td>
+                                <td></td>
+                            </tr>
+                            <tr>
+                                <td></td>
+                                <td>Pada Tanggal</td>
+                                <td>:</td>
+                                <td></td>
+                            </tr>
+                            <tr>
+                                <td></td>
+                                <td>Kepala<br><br><br><br>(.......................................)<br>NIP.</td>
+                                <td>:</td>
+                                <td></td>
                             </tr>
                         </table>
                     </td>
                     <td>
-                        <table class="tabel-noborder">
+                        <table class="tabel-noborder" style="font-size: 12px;">
                             <tr>
-                                <td> Berangkat dari<br> Ke<br> Pada Tanggal<br> Kepala</td>
-                                <td>:<br>:<br>:<br></td>
-                                <td><br><br><br><br><br><br></td>
+                                <td>Berangkat Dari</td>
+                                <td>:</td>
+                                <td></td>
                             </tr>
                             <tr>
-                                <td>(.......................................)<br>NIP.</td>
+                                <td>Ke</td>
+                                <td>:</td>
+                                <td></td>
+                            </tr>
+                            <tr>
+                                <td>Pada Tanggal</td>
+                                <td>:</td>
+                                <td></td>
+                            </tr>
+                            <tr>
+                                <td>Kepala<br><br><br>(.......................................)<br>NIP.</td>
+                                <td>:</td>
+                                <td></td>
                             </tr>
                         </table>
                     </td>
                 </tr>
                 <tr>
                     <td>
-                        <table class="tabel-noborder">
+                        <table class="tabel-noborder" style="font-size: 12px;">
                             <tr>
                                 <td>IV.</td>
-                                <td> Tiba di<br> Pada Tanggal<br> Kepala<br><br><br></td>
-                                <td>:<br>:<br>:</td>
+                                <td>Tiba di</td>
+                                <td>:</td>
+                                <td></td>
+                            </tr>
+                            <tr>
+                                <td></td>
+                                <td>Pada Tanggal</td>
+                                <td>:</td>
+                                <td></td>
+                            </tr>
+                            <tr>
+                                <td></td>
+                                <td>Kepala<br><br><br><br>(.......................................)<br>NIP.</td>
+                                <td>:</td>
+                                <td></td>
                             </tr>
                         </table>
                     </td>
                     <td>
-                        <table class="tabel-noborder">
+                        <table class="tabel-noborder" style="font-size: 12px;">
                             <tr>
-                                <td> Berangkat dari<br> Ke<br> Pada Tanggal<br> Kepala</td>
-                                <td>:<br>:<br>:<br></td>
-                                <td><br><br><br><br><br><br></td>
+                                <td>Berangkat Dari</td>
+                                <td>:</td>
+                                <td></td>
                             </tr>
                             <tr>
-                                <td>(.......................................)<br>NIP.</td>
+                                <td>Ke</td>
+                                <td>:</td>
+                                <td></td>
+                            </tr>
+                            <tr>
+                                <td>Pada Tanggal</td>
+                                <td>:</td>
+                                <td></td>
+                            </tr>
+                            <tr>
+                                <td>Kepala<br><br><br>(.......................................)<br>NIP.</td>
+                                <td>:</td>
+                                <td></td>
                             </tr>
                         </table>
                     </td>
                 </tr>
                 <tr>
                     <td>
-                        <table class="tabel-noborder">
+                        <table class="tabel-noborder" style="font-size: 12px;">
                             <tr>
                                 <td>V.</td>
                                 <td>Tiba di</td>
@@ -562,7 +648,7 @@
                         </table>
                     </td>
                     <td>
-                        <table class="tabel-noborder">
+                        <table class="tabel-noborder" style="text-align: justify;">
                             <tr>
                                 <td>
                                     Telah diperiksa dengan keterangan bahwa perjalanan tersebut diatas benar-benar dilakukan
@@ -580,7 +666,7 @@
                     </td>
                 </tr>
                 <tr>
-                    <td colspan="2">
+                    <td colspan="2"style="text-align: justify;">
                         <strong>VI. PERHATIAN</strong><br>
                         Pejabat yang berwenang menerbitkan SPPD, pegawai yang melakukan perjalanan dinas, para pejabat yang
                         mengesahkan tanggal berangkat/tiba, serta Bendaharawan bertanggung jawab berdasarkan
@@ -609,7 +695,7 @@
             <div class="judul-surat">LAPORAN PERJALANAN DINAS</div>
             <br>
 
-            <table class="table-border">
+            <table class="table-border table-laporan">
                 <tr>
                     <td width="5%" align="center">1</td>
                     <td width="30%">Dasar</td>
@@ -676,7 +762,8 @@
                     </div>
                 </div>
                 <div style="clear: both;"></div>
-            </div>
+            </div><br><br><br><br><br><br><br><br><br><br><br><br><br><br><br><br><br><br><br><br>
+            <div><p>Catatan:<br>Bila Petugas lebih dari satu orang, maka yang menandatangani laporan Perjalanan Dinas ini adalah petugas yang dianggap paling tanggung jawab</p></div>
         </div>
     @endforeach
 
